@@ -1,72 +1,44 @@
 # ZENVORA V 2.0
 
-A responsive learning ecosystem with a Vercel serverless backend for Zeno AI, powered by Google's Gemini API.
+Responsive learning ecosystem with Firebase Authentication and a Vercel serverless backend for Zeno AI, powered by Google Gemini.
 
-## Current UI
-- Premium responsive dashboard with mobile navigation
-- Academy, Labs, Play, Connect, Profile and Saved sections
-- Course progress, weekly activity and XP widgets
-- Zeno AI Tutor chat interface with quick prompts
-- PWA manifest foundation
+## Firebase Authentication
 
-## Zeno AI features
-Zeno is connected through a server-side Vercel Function. The starter tutor prompt supports:
-- Concept explanations and doubt solving
-- Step-by-step learning support
-- Quiz creation
-- Study-plan generation
-- Coding explanations and debugging guidance
-- Career exploration
-- Q&A and summaries for text pasted into the chat
+The web app uses Firebase Authentication for:
+- Email/password account creation and sign-in
+- Google sign-in
+- Password reset emails
+- Sign-out and authenticated dashboard visibility
 
-PDF upload, user accounts, saved chat history and document storage are not enabled in this first integration. Do not imply that Zeno can read an attachment unless its text is supplied to the chat.
+Enable **Email/Password** and **Google** providers in Firebase Console → Authentication → Sign-in method. Add these authorized domains under Authentication → Settings → Authorized domains:
+- `zenvora-v20.web.app`
+- `zenvora-v20.firebaseapp.com`
+- `zenvorav20.vercel.app`
 
-## Deploy on Vercel
+The Firebase browser configuration is public app configuration. Never add a Firebase Admin service-account private key or Gemini API key to frontend files.
 
-1. Import this GitHub repository into Vercel: https://github.com/brohack4567-art/Zenvora_V2.0
-2. Select the `main` branch.
-3. Framework preset: **Other**. Root directory: `./`. Build command: leave empty. Output directory: leave empty (the site is static HTML and the API functions live in `/api`).
-4. In Vercel, open **Project Settings → Environment Variables** and add:
+## Deploy to Firebase Hosting
 
-   | Name | Value |
-   | --- | --- |
-   | `GEMINI_API_KEY` | Your Google AI Studio API key |
-   | `GEMINI_MODEL` | `gemini-helium` (optional; this is the default) |
+This repository is configured for Firebase project `zenvora-v20`.
 
-5. Apply the variables to **Production**, **Preview**, and **Development** as needed.
-6. Redeploy the project after saving the environment variables.
+1. Install Node.js, then install the Firebase CLI: `npm install -g firebase-tools`.
+2. Run `firebase login`.
+3. From the repository root, run `firebase use zenvora-v20`.
+4. Run `firebase deploy --only hosting`.
+5. Open `https://zenvora-v20.web.app`.
 
-Get a Gemini API key from Google AI Studio: https://aistudio.google.com/apikey
+Firebase Hosting serves the static frontend. Zeno AI remains on Vercel at `https://zenvorav20.vercel.app`; the frontend calls that origin for `/api/chat`.
 
-## API endpoints
+## Zeno AI backend
 
-- `POST /api/chat` — body: `{"message":"Explain photosynthesis simply","previousInteractionId":null}`
-- `GET /api/health` — reports service status, model and whether the API key is configured (never returns the key).
+The Vercel project needs these environment variables:
+- `GEMINI_API_KEY`: Google AI Studio API key (server-side only)
+- `GEMINI_MODEL`: `gemini-helium` (optional)
 
-The browser calls only `/api/chat`. The secret `GEMINI_API_KEY` is read by the Vercel serverless function and is never exposed in frontend JavaScript. Never commit a real API key to GitHub, `.env.example`, or the browser.
+The Vercel API permits browser requests from the Firebase Hosting domains configured in `api/chat.js`. Redeploy Vercel after changing backend files.
 
-## Local development
+## Important security note
 
-Install the Vercel CLI and run:
-
-```bash
-npm i -g vercel
-vercel dev
-```
-
-Create a local `.env.local` file (do not commit it):
-
-```env
-GEMINI_API_KEY=your_google_ai_studio_api_key
-GEMINI_MODEL=gemini-helium
-```
-
-## GitHub Pages note
-
-GitHub Pages serves static files only; it cannot execute the `/api/*.js` serverless functions. Use Vercel for the full site + Zeno AI integration. The existing GitHub Pages workflow can remain for the static UI preview, but the AI chat will work only on the Vercel deployment.
-
-## Video embed
-
-The featured video area is a placeholder. Replace it with your own YouTube iframe embed or hosted lesson when ready.
+The login gate protects the frontend experience, but the current Gemini API endpoint does not yet verify Firebase ID tokens server-side. Do not treat this as a fully secured private API until Firebase Admin token verification is added using a server-side service account stored only in Vercel environment variables.
 
 © Zenvora V 2.0
