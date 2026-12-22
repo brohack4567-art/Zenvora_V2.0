@@ -79,7 +79,7 @@ async function sendToZeno(message) {
   const pending = addMessage("assistant","Zeno is thinking…");
   pending.classList.add("is-thinking");
   try {
-    const response = await fetch("/api/chat", {
+    const response = await fetch(`${window.ZENVORA_API_BASE || ""}/api/chat`, {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({message:clean,previousInteractionId})
