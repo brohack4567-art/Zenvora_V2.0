@@ -12,6 +12,17 @@ const SYSTEM_GUIDE = [
   "Use Markdown in responses when it improves readability."
 ].join("\n");
 
+function applyCors(req, res) {
+  const origin = req.headers.origin || "";
+  const allowed = new Set(["https://zenvora-v20.web.app", "https://zenvora-v20.firebaseapp.com", "https://zenvorav20.vercel.app", "http://localhost:5000", "http://127.0.0.1:5000"]);
+  if (allowed.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  }
+}
+
 function send(res, status, payload) {
   res.status(status).setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
@@ -19,6 +30,7 @@ function send(res, status, payload) {
 }
 
 module.exports = async function handler(req, res) {
+  applyCors(req, res);
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   if (req.method === "OPTIONS") {
