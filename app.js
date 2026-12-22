@@ -48,6 +48,17 @@ const sendBtn = document.getElementById("sendBtn");
 let previousInteractionId = null;
 let isSending = false;
 
+function resetZenoSession() {
+  previousInteractionId = null;
+  isSending = false;
+  chatMessages.innerHTML = '<div class="chat-message assistant"><div class="message-avatar">Z</div><div class="message-bubble"><p>Hi! I\'m Zeno. What would you like to learn today?</p></div></div>';
+  chatInput.value = "";
+  chatInput.disabled = false;
+  sendBtn.disabled = false;
+  sendBtn.textContent = "➤";
+}
+window.ZENVORA_RESET_SESSION = resetZenoSession;
+
 function addMessage(role, text) {
   const row = document.createElement("div");
   row.className = "chat-message " + role;
