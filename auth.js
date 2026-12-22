@@ -98,8 +98,12 @@ forgot.addEventListener("click", async () => {
   try { await sendPasswordResetEmail(auth, email); showMessage("Password reset email sent. Check your inbox.", true); }
   catch (error) { showMessage(error.message || "Could not send reset email."); }
 });
-document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  window.ZENVORA_RESET_SESSION?.();
+  await signOut(auth);
+});
 onAuthStateChanged(auth, user => {
+  window.ZENVORA_RESET_SESSION?.();
   if (user) {
     gate.classList.add("hidden");
     shell.classList.remove("hidden");
