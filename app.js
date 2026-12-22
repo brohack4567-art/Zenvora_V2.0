@@ -1,10 +1,12 @@
 const navLinks = document.querySelectorAll("[data-view]");
 const homeView = document.getElementById("homeView");
 const genericView = document.getElementById("genericView");
+const aiView = document.getElementById("aiView");
 const crumbName = document.getElementById("crumbName");
 const titles = {
   home:["Overview","Your learning space","Make your next move count.","⌂"],
   academy:["Academy","Courses, lessons and learning paths","Your next skill starts here.","▤"],
+  ai:["Zeno AI","Your personal AI learning companion","Ask better questions. Learn faster. Build confidence.","✦"],
   labs:["Labs","Practice, experiment and build","Turn ideas into real projects.","⌘"],
   play:["Zenvora Play","Challenges, XP and achievements","Make progress feel like play.","✧"],
   connect:["Connect","Community and collaboration","Better things happen together.","◎"],
@@ -14,8 +16,10 @@ const titles = {
 function showView(view){
   const item = titles[view] || titles.home;
   const isHome = view === "home";
+  const isAI = view === "ai";
   homeView.classList.toggle("hidden",!isHome);
-  genericView.classList.toggle("hidden",isHome);
+  genericView.classList.toggle("hidden",isHome || isAI);
+  aiView.classList.toggle("hidden",!isAI);
   crumbName.textContent = item[0];
   document.getElementById("genericTitle").textContent = item[0];
   document.getElementById("genericSub").textContent = item[1];
@@ -35,5 +39,76 @@ document.getElementById("menuBtn").addEventListener("click",()=>document.getElem
 document.getElementById("videoDetails").addEventListener("click",()=>showView("academy"));
 const date = new Date();
 document.getElementById("todayDate").textContent = date.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+
+// Zeno AI Tutor — requests go to the Vercel serverless API. The Gemini key is never sent to the browser.
+const chatForm = document.getElementById("chatForm");
+const chatInput = document.getElementById("chatInput");
+const chatMessages = document.getElementById("chatMessages");
+const sendBtn = document.getElementById("sendBtn");
+let previousInteractionId = null;
+let isSending = false;
+
+function addMessage(role, text) {
+  const row = document.createElement("div");
+  row.className = "chat-message " + role;
+  const avatar = document.createElement("div");
+  avatar.className = "message-avatar";
+  avatar.textContent = role === "assistant" ? "Z" : "G";
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble";
+  const content = document.createElement("p");
+  content.textContent = text;
+  bubble.appendChild(content);
+  row.append(avatar,bubble);
+  chatMessages.appendChild(row);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return row;
+}
+function setBusy(busy) {
+  isSending = busy;
+  sendBtn.disabled = busy;
+  sendBtn.textContent = busy ? "…" : "➤";
+  chatInput.disabled = busy;
+}
+async function sendToZeno(message) {
+  const clean = message.trim();
+  if (!clean || isSending) return;
+  addMessage("user",clean);
+  chatInput.value = "";
+  setBusy(true);
+  const pending = addMessage("assistant","Zeno is thinking…");
+  pending.classList.add("is-thinking");
+  try {
+    const response = await fetch("/api/chat", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:clean,previousInteractionId})
+    });
+    const data = await response.json().catch(()=>({}));
+    pending.remove();
+    if (!response.ok) throw new Error(data.error || "Zeno could not respond. Please try again.");
+    previousInteractionId = data.interactionId || previousInteractionId;
+    addMessage("assistant",data.reply || "I couldn't create a response. Please try again.");
+  } catch (error) {
+    pending.remove();
+    addMessage("assistant",error.message || "Connection error. Please check that this project is deployed on Vercel.");
+  } finally {
+    setBusy(false);
+    chatInput.focus();
+  }
+}
+chatForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  sendToZeno(chatInput.value);
+});
+document.querySelectorAll("[data-prompt]").forEach(button=>{
+  button.addEventListener("click",()=>sendToZeno(button.dataset.prompt));
+});
+chatInput.addEventListener("keydown",event=>{
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    chatForm.requestSubmit();
+  }
+});
 const initial = location.hash.replace("#","") || "home";
 showView(titles[initial] ? initial : "home");
