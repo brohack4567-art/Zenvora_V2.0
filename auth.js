@@ -1,0 +1,116 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCejylAVKT6cZHP7N03Cr4CYA8YVrbhg0Q",
+  authDomain: "zenvora-v20.firebaseapp.com",
+  projectId: "zenvora-v20",
+  storageBucket: "zenvora-v20.firebasestorage.app",
+  messagingSenderId: "993198444614",
+  appId: "1:993198444614:web:8f2a17f0ba62e189673a47",
+  measurementId: "G-KY0W213HPG"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+isSupported().then(supported => { if (supported) getAnalytics(app); }).catch(() => {});
+
+window.ZENVORA_API_BASE = "https://zenvorav20.vercel.app";
+
+const gate = document.getElementById("authGate");
+const shell = document.getElementById("appShell");
+const form = document.getElementById("authForm");
+const nameField = document.getElementById("nameField");
+const nameInput = document.getElementById("authName");
+const emailInput = document.getElementById("authEmail");
+const passwordInput = document.getElementById("authPassword");
+const submit = document.getElementById("authSubmit");
+const title = document.getElementById("authTitle");
+const subtitle = document.getElementById("authSubtitle");
+const message = document.getElementById("authMessage");
+const switchButton = document.getElementById("authSwitch");
+const switchText = document.getElementById("authSwitchText");
+const forgot = document.getElementById("forgotPassword");
+let mode = "login";
+
+function showMessage(text, success = false) {
+  message.textContent = text;
+  message.classList.toggle("success", success);
+}
+function setMode(next) {
+  mode = next;
+  const signup = mode === "signup";
+  title.innerHTML = signup ? 'Create your <em>account.</em>' : 'Welcome <em>back.</em>';
+  subtitle.textContent = signup ? "Create an account to start your Zenvora journey." : "Sign in to continue your Zenvora journey.";
+  nameField.classList.toggle("hidden", !signup);
+  nameInput.required = signup;
+  passwordInput.autocomplete = signup ? "new-password" : "current-password";
+  submit.textContent = signup ? "Create account" : "Sign in";
+  switchText.textContent = signup ? "Already have an account?" : "New to Zenvora?";
+  switchButton.textContent = signup ? "Sign in" : "Create account";
+  forgot.classList.toggle("hidden", signup);
+  showMessage("");
+}
+switchButton.addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  showMessage("");
+  submit.disabled = true;
+  submit.textContent = "Please wait…";
+  try {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (mode === "signup") {
+      const credential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(credential.user, { displayName: nameInput.value.trim() });
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+    }
+  } catch (error) {
+    const errors = {
+      "auth/email-already-in-use":"An account with this email already exists.",
+      "auth/invalid-email":"Please enter a valid email address.",
+      "auth/weak-password":"Use a password with at least 6 characters.",
+      "auth/invalid-credential":"Email or password is incorrect.",
+      "auth/user-not-found":"No account found. Create an account first.",
+      "auth/too-many-requests":"Too many attempts. Please try again later.",
+      "auth/operation-not-allowed":"Enable Email/Password sign-in in Firebase Authentication settings."
+    };
+    showMessage(errors[error.code] || error.message || "Authentication failed. Please try again.");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = mode === "signup" ? "Create account" : "Sign in";
+  }
+});
+document.getElementById("googleSignIn").addEventListener("click", async () => {
+  showMessage("");
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (error) {
+    const text = error.code === "auth/operation-not-allowed" ? "Enable Google sign-in in Firebase Authentication settings." :
+      error.code === "auth/popup-closed-by-user" ? "Google sign-in was cancelled." : (error.message || "Google sign-in failed.");
+    showMessage(text);
+  }
+});
+forgot.addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+  if (!email) return showMessage("Enter your email address first.");
+  try { await sendPasswordResetEmail(auth, email); showMessage("Password reset email sent. Check your inbox.", true); }
+  catch (error) { showMessage(error.message || "Could not send reset email."); }
+});
+document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+onAuthStateChanged(auth, user => {
+  if (user) {
+    gate.classList.add("hidden");
+    shell.classList.remove("hidden");
+    const displayName = user.displayName || user.email?.split("@")[0] || "Zenvora Learner";
+    const initial = displayName.trim().charAt(0).toUpperCase() || "Z";
+    document.getElementById("sideUserName").textContent = displayName;
+    document.getElementById("sideUserEmail").textContent = user.email || "Signed in";
+    document.getElementById("sideAvatar").textContent = initial;
+    document.getElementById("topAvatar").textContent = initial;
+  } else {
+    shell.classList.add("hidden");
+    gate.classList.remove("hidden");
+  }
+});
