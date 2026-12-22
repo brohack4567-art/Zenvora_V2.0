@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fffaf5"><meta name="description" content="Zenvora V 2.0 — learn, build and grow.">
+  <title>Zenvora V 2.0 — Learn. Build. Evolve.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#home"><span class="brand-mark">Z<span>•</span></span><span><b>ZENVORA</b><small>VERSION 2.0</small></span></a>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="nav-list">
+      <a class="nav-link active" href="#home" data-view="home"><span class="nav-icon">⌂</span> Overview</a>
+      <a class="nav-link" href="#academy" data-view="academy"><span class="nav-icon">▤</span> Academy <span class="nav-count">06</span></a>
+      <a class="nav-link" href="#labs" data-view="labs"><span class="nav-icon">⌘</span> Labs</a>
+      <a class="nav-link" href="#play" data-view="play"><span class="nav-icon">✧</span> Zenvora Play</a>
+      <a class="nav-link" href="#connect" data-view="connect"><span class="nav-icon">◎</span> Connect</a>
+    </nav>
+    <div class="workspace-label second-label">YOUR SPACE</div>
+    <nav class="nav-list">
+      <a class="nav-link" href="#profile" data-view="profile"><span class="nav-icon">♙</span> My Profile</a>
+      <a class="nav-link" href="#saved" data-view="saved"><span class="nav-icon">♡</span> Saved items</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="upgrade-card"><div class="spark">✦</div><b>Your next level<br>starts here.</b><p>Small steps. Serious skills.</p><a href="#academy" data-view="academy">Explore learning <span>↗</span></a></div>
+      <div class="side-user"><div class="avatar">G</div><div><b>Gaurav</b><small>Explorer · Level 04</small></div><span class="more">•••</span></div>
+    </div>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="crumb">Workspace <span>/</span> <b id="crumbName">Overview</b></div><div class="top-actions"><button class="icon-btn" aria-label="Notifications">♧<i></i></button><div class="top-avatar">G</div></div></header>
+    <section class="page" id="homeView">
+      <div class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> YOUR LEARNING SPACE</div><h1>Make today <em>count.</em></h1><p class="subheading">A little progress every day adds up to big things.</p></div><div class="date-chip"><span>◷</span><span id="todayDate">Your day, your pace</span></div></div>
+      <div class="hero-card"><div class="hero-copy"><div class="hero-tag">✦ THE ZENVORA MINDSET</div><h2>Learn something.<br><span>Build something.</span><br>Become someone.</h2><p>Your skills are your superpower. Pick a path and make it happen.</p><a class="primary-btn" href="#academy" data-view="academy">Explore Academy <span>↗</span></a></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-core">Z<span>✦</span></div><div class="float-chip chip-one">✧ CREATE</div><div class="float-chip chip-two">↗ GROW</div><div class="float-chip chip-three">◎ LEARN</div><div class="art-caption">IDEAS INTO IMPACT</div></div><div class="hero-glow"></div></div>
+      <div class="section-heading"><div><div class="eyebrow">YOUR MOMENTUM</div><h3>Learning at a glance</h3></div><a href="#profile" data-view="profile" class="text-link">View your progress ↗</a></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon orange">▤</span><span class="trend">THIS MONTH</span></div><strong>04 <small>/ 08</small></strong><p>Courses in progress</p><div class="mini-progress"><i style="width:50%"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon purple">✧</span><span class="trend">KEEP GOING</span></div><strong>1,240</strong><p>Total experience points</p><div class="xp-line"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon green">♨</span><span class="trend">NICE WORK</span></div><strong>07 <small>days</small></strong><p>Current learning streak</p><div class="streak-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i class="today"></i></div></article>
+        <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">◇</span><span class="trend">UNLOCKED</span></div><strong>06</strong><p>Skills on your profile</p><div class="skill-pills"><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      </div>
+      <div class="content-grid">
+        <section class="panel courses-panel"><div class="panel-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h3>Continue learning</h3></div><a href="#academy" data-view="academy" class="text-link">All courses ↗</a></div>
+          <div class="course-row"><div class="course-thumb thumb-code"><span>〈 / 〉</span><small>DEVELOPMENT</small></div><div class="course-info"><div class="course-meta"><span>WEB DEVELOPMENT</span><span>6 lessons left</span></div><h4>Build your first website</h4><p>HTML, CSS & the foundations of the web</p><div class="course-progress"><i style="width:68%"></i></div><small class="progress-label">68% completed</small></div><button class="round-arrow" aria-label="Continue course">↗</button></div>
+          <div class="course-row"><div class="course-thumb thumb-design"><span>✳</span><small>CREATIVE</small></div><div class="course-info"><div class="course-meta"><span>GRAPHIC DESIGN</span><span>4 lessons left</span></div><h4>Design with confidence</h4><p>Visual thinking, layout & creative systems</p><div class="course-progress"><i style="width:35%"></i></div><small class="progress-label">35% completed</small></div><button class="round-arrow" aria-label="Continue course">↗</button></div>
+        </section>
+        <section class="panel week-panel"><div class="panel-heading"><div><div class="eyebrow">STAY CONSISTENT</div><h3>This week</h3></div><span class="week-badge">7 DAY STREAK</span></div><div class="week-chart"><div class="chart-y"><span>3h</span><span>2h</span><span>1h</span><span>0</span></div><div class="chart-bars"><div><i style="height:54%"></i><small>M</small></div><div><i style="height:82%"></i><small>T</small></div><div><i style="height:40%"></i><small>W</small></div><div><i style="height:68%"></i><small>T</small></div><div><i style="height:92%"></i><small>F</small></div><div><i style="height:32%"></i><small>S</small></div><div><i class="bar-today" style="height:18%"></i><small>S</small></div></div></div><div class="week-foot"><span><i></i> Learning activity</span><b>6h 25m <small>total</small></b></div></section>
+      </div>
+      <section class="video-section"><div class="panel-heading"><div><div class="eyebrow">WATCH · LEARN · APPLY</div><h3>Featured learning video</h3></div><span class="video-note">A space for ideas in motion</span></div><div class="video-layout"><div class="video-frame"><video controls playsinline preload="metadata" poster="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85"><source src="https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">Your browser does not support embedded video.</video><span class="video-live">VIDEO PLAYER</span></div><div class="video-copy"><span class="video-category">CREATOR'S CORNER · 08 MIN</span><h3>Stay curious.<br>Keep creating.</h3><p>Use this featured player as the home for lessons, creator talks and practical walkthroughs. The video can be replaced with your own YouTube or hosted lesson embed.</p><button class="outline-btn" id="videoDetails">Explore video library <span>↗</span></button></div></div></section>
+      <div class="section-heading lower-heading"><div><div class="eyebrow">EXPLORE THE ECOSYSTEM</div><h3>One platform. Many possibilities.</h3></div></div>
+      <div class="ecosystem-grid"><a href="#academy" data-view="academy" class="eco-card"><span class="eco-icon e-orange">▤</span><div><b>Academy</b><p>Structured courses & skill paths</p></div><span class="eco-arrow">↗</span></a><a href="#labs" data-view="labs" class="eco-card"><span class="eco-icon e-purple">⌘</span><div><b>Labs</b><p>Turn knowledge into projects</p></div><span class="eco-arrow">↗</span></a><a href="#play" data-view="play" class="eco-card"><span class="eco-icon e-green">✧</span><div><b>Play</b><p>Challenges, XP & achievements</p></div><span class="eco-arrow">↗</span></a><a href="#connect" data-view="connect" class="eco-card"><span class="eco-icon e-blue">◎</span><div><b>Connect</b><p>Learn and grow together</p></div><span class="eco-arrow">↗</span></a></div>
+      <footer>© 2026 ZENVORA V 2.0 <span>Designed to help you evolve.</span></footer>
+    </section>
+    <section class="page hidden" id="genericView"><div class="welcome-row"><div><div class="eyebrow">ZENVORA ECOSYSTEM</div><h1 id="genericTitle">Academy</h1><p class="subheading" id="genericSub">Your next skill starts here.</p></div></div><div class="generic-banner"><span class="generic-symbol" id="genericSymbol">✦</span><div><div class="eyebrow">COMING INTO FOCUS</div><h2 id="genericHeading">Build your next chapter.</h2><p>This space is part of the Zenvora V 2.0 experience. The foundation UI is ready; detailed modules will be added in the next build.</p></div></div><div class="generic-cards"><article class="panel"><span class="stat-icon orange">✧</span><h3>Discover</h3><p>Explore curated opportunities and learning paths.</p></article><article class="panel"><span class="stat-icon purple">⌘</span><h3>Create</h3><p>Practice your skills through hands-on experiences.</p></article><article class="panel"><span class="stat-icon green">↗</span><h3>Grow</h3><p>Track progress and celebrate every milestone.</p></article></div><footer>© 2026 ZENVORA V 2.0 <span>Designed to help you evolve.</span></footer></section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body></html>
