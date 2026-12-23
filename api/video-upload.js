@@ -25,8 +25,6 @@ async function verifyFirebaseIdToken(token) {
   return claims;
 }
 
-module.exports.config = { api: { bodyParser: false } };
-
 async function readBody(req) {
   const chunks = [];
   for await (const chunk of req) chunks.push(Buffer.from(chunk));
@@ -98,3 +96,5 @@ module.exports = async function handler(req, res) {
     return res.status(error && error.message === "unauthorized" ? 401 : 503).json({error:message});
   }
 };
+
+module.exports.config = { api: { bodyParser: false } };
