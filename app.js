@@ -10,6 +10,7 @@ const titles = {
   labs:["Labs","Practice, experiment and build","Turn ideas into real projects.","⌘"],
   play:["Zenvora Play","Challenges, XP and achievements","Make progress feel like play.","✧"],
   connect:["Connect","Community and collaboration","Better things happen together.","◎"],
+  plans:["Plans","Choose the Zenvora plan that fits your learning journey","Simple plans for your next step.","◇"],
   profile:["My Profile","Your skills, work and milestones","Your growth, all in one place.","♙"],
   saved:["Saved items","Your personal collection","Keep the good ideas close.","♡"]
 };
@@ -25,6 +26,11 @@ function showView(view) {
   document.getElementById("genericSub").textContent = item[1];
   document.getElementById("genericHeading").textContent = item[2];
   document.getElementById("genericSymbol").textContent = item[3];
+  if (view === "plans") {
+    document.getElementById("genericCards").innerHTML = '<article class="panel plan-card"><span class="stat-icon orange">✧</span><div class="eyebrow">GET STARTED</div><h3>Basic</h3><p class="plan-price">₹49 <small>/ month</small></p><p>For beginners starting their learning journey.</p><ul><li>Starter learning experience</li><li>Monthly subscription</li></ul></article><article class="panel plan-card plan-featured"><span class="stat-icon purple">✦</span><div class="eyebrow">MOST POPULAR</div><h3>Pro</h3><p class="plan-price">₹149 <small>/ month</small></p><p>For regular learners and creators.</p><ul><li>Expanded learning experience</li><li>Monthly subscription</li></ul></article><article class="panel plan-card"><span class="stat-icon green">◇</span><div class="eyebrow">FULL EXPERIENCE</div><h3>Premium</h3><p class="plan-price">₹299 <small>/ month</small></p><p>For learners who want the complete experience.</p><ul><li>Full learning experience</li><li>Monthly subscription</li></ul></article>';
+  } else {
+    document.getElementById("genericCards").innerHTML = '<article class="panel"><span class="stat-icon orange">✧</span><h3>Discover</h3><p>Explore curated opportunities and learning paths.</p></article><article class="panel"><span class="stat-icon purple">⌘</span><h3>Create</h3><p>Practice your skills through hands-on experiences.</p></article><article class="panel"><span class="stat-icon green">↗</span><h3>Grow</h3><p>Track progress and celebrate every milestone.</p></article>';
+  }
   navLinks.forEach(link => link.classList.toggle("active", link.dataset.view === view));
   const activeView = isAI ? aiView : (isHome ? homeView : genericView);
   activeView.classList.remove("view-enter");
