@@ -170,7 +170,25 @@ async function sendToZeno(message) {
     return;
   }
 
-  const pending = addMessage("assistant", "Zeno is thinking…");
+  const pending = document.createElement("div");
+  pending.className = "chat-message assistant thinking-message";
+  const thinkingAvatar = document.createElement("div");
+  thinkingAvatar.className = "message-avatar";
+  thinkingAvatar.textContent = "Z";
+  const thinkingBubble = document.createElement("div");
+  thinkingBubble.className = "message-bubble";
+  const thinkingLabel = document.createElement("p");
+  thinkingLabel.className = "thinking-label";
+  thinkingLabel.textContent = "Zeno is thinking";
+  const typingDots = document.createElement("div");
+  typingDots.className = "typing-dots";
+  typingDots.setAttribute("role", "status");
+  typingDots.setAttribute("aria-label", "Zeno is generating a response");
+  for (let i = 0; i < 3; i++) typingDots.appendChild(document.createElement("span"));
+  thinkingBubble.append(thinkingLabel, typingDots);
+  pending.append(thinkingAvatar, thinkingBubble);
+  chatMessages.appendChild(pending);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
   try {
     const idToken = await window.ZENVORA_GET_ID_TOKEN?.();
     if (!idToken) throw new Error("Your sign-in session expired. Please sign in again.");
