@@ -598,7 +598,17 @@ async function loadPaymentQueue() {
       const heading = document.createElement("b");
       heading.textContent = request.plan + " · ₹" + request.amount + " · " + request.status;
       const info = document.createElement("p");
-      info.textContent = (request.email || request.uid) + " | UTR: " + (request.utr || "Not provided") + (request.note ? " | " + request.note : "");\n      if (request.phone) {\n        const phoneLine = document.createElement("p");\n        phoneLine.textContent = "Mobile: " + request.phone;\n        const callLink = document.createElement("a");\n        callLink.href = "tel:" + request.phone;\n        callLink.textContent = "Call user";\n        callLink.className = "payment-call-link";\n        phoneLine.append(" · ", callLink);\n        details.append(phoneLine);\n      }
+      info.textContent = (request.email || request.uid) + " | UTR: " + (request.utr || "Not provided") + (request.note ? " | " + request.note : "");
+      if (request.phone) {
+        const phoneLine = document.createElement("p");
+        phoneLine.textContent = "Mobile: " + request.phone;
+        const callLink = document.createElement("a");
+        callLink.href = "tel:" + request.phone;
+        callLink.textContent = "Call user";
+        callLink.className = "payment-call-link";
+        phoneLine.append(" · ", callLink);
+        details.append(phoneLine);
+      }
       details.append(heading, info);
       card.append(details);
       if (request.status === "pending") {
