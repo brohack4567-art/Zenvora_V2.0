@@ -255,7 +255,9 @@ onAuthStateChanged(auth, async user => {
       await initializeUserWorkspace(user);
     } catch (error) {
       console.error("Could not initialize the private user workspace:", error);
-      showMessage("Your account is signed in, but your private profile could not load. Check Firestore rules and try again.");
+      const code = error && error.code ? String(error.code) : "unknown";
+      const detail = error && error.message ? String(error.message).slice(0, 220) : "Unknown Firebase error";
+      showMessage("Firebase profile error [" + code + "]: " + detail);
       shell.classList.add("hidden");
       gate.classList.remove("hidden");
       return;
