@@ -30,10 +30,6 @@ window.ZENVORA_PAYMENT_STORE = {
     if (!user) throw new Error("Please sign in again.");
     const cleanUtr = String(utr || "").trim();
     if (cleanUtr.length < 8) throw new Error("Enter a valid UTR / transaction reference.");
-    const existing = await getDocs(query(collection(db, "paymentRequests"), orderBy("submittedAt", "desc"), limit(100)));
-    if (existing.docs.some(item => String(item.data().utr || "").toLowerCase() === cleanUtr.toLowerCase())) {
-      throw new Error("This transaction reference has already been submitted.");
-    }
     return addDoc(collection(db, "paymentRequests"), {
       uid: user.uid, email: user.email || "", plan: String(plan), amount: Number(amount),
       utr: cleanUtr, note: String(note || "").slice(0, 160), status: "pending",
