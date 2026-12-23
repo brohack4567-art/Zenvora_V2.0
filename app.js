@@ -454,7 +454,7 @@ async function loadPaymentQueue() {
       const heading = document.createElement("b");
       heading.textContent = request.plan + " · ₹" + request.amount + " · " + request.status;
       const info = document.createElement("p");
-      info.textContent = (request.email || request.uid) + " | UTR: " + request.utr + (request.note ? " | " + request.note : "");
+      info.textContent = (request.email || request.uid) + " | UTR: " + request.utr + (request.note ? " | " + request.note : "");\n      if (request.phone) {\n        const phoneLine = document.createElement("p");\n        phoneLine.textContent = "Mobile: " + request.phone;\n        const callLink = document.createElement("a");\n        callLink.href = "tel:" + request.phone;\n        callLink.textContent = "Call user";\n        callLink.className = "payment-call-link";\n        phoneLine.append(" · ", callLink);\n        details.append(phoneLine);\n      }
       details.append(heading, info);
       card.append(details);
       if (request.status === "pending") {
