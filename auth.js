@@ -137,7 +137,11 @@ function showMessage(text, success = false) {
   message.textContent = text;
   message.classList.toggle("success", success);
 }
+const authCard = document.querySelector(".auth-card");
 function setMode(next) {
+  authCard.classList.remove("auth-mode-changing");
+  void authCard.offsetWidth;
+  authCard.classList.add("auth-mode-changing");
   mode = next;
   const signup = mode === "signup";
   title.innerHTML = signup ? 'Create your <em>account.</em>' : 'Welcome <em>back.</em>';
