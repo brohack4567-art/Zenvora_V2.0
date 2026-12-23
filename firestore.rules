@@ -26,7 +26,9 @@ service cloud.firestore {
         && request.resource.data.utr is string
         && request.resource.data.utr.size() >= 8
         && request.resource.data.utr.size() <= 40
-        && request.resource.data.phone is string\n        && request.resource.data.phone.matches("^[0-9]{10}$")\n        && request.resource.data.keys().hasOnly(["uid", "email", "plan", "amount", "utr", "phone", "note", "status", "submittedAt"]);
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches("^[0-9]{10}$")
+        && request.resource.data.keys().hasOnly(["uid", "email", "plan", "amount", "utr", "phone", "note", "status", "submittedAt"]);
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
