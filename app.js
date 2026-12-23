@@ -39,6 +39,7 @@ function showView(view) {
   activeView.classList.remove("view-enter");
   void activeView.offsetWidth;
   activeView.classList.add("view-enter");
+  if (view === "payments" && window.ZENVORA_CURRENT_UID === window.ZENVORA_IS_ADMIN_UID) loadPaymentQueue();
   document.getElementById("sidebar").classList.remove("open");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -352,6 +353,7 @@ async function decidePayment(request, approved) {
 }
 document.getElementById("refreshPayments").addEventListener("click", loadPaymentQueue);
 window.addEventListener("zenvora-user-ready", event => {
+  window.ZENVORA_CURRENT_UID = event.detail && event.detail.uid;
   const isAdmin = Boolean(event.detail && event.detail.isAdmin);
   document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);
   const adminLink = document.querySelector('[data-view="payments"]');
