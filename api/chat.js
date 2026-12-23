@@ -87,7 +87,9 @@ module.exports = async function handler(req, res) {
     return send(res, 400, { error: "Invalid conversation reference. Start a new chat." });
   }
 
-  const context = memory ? "\n\nLearner profile context:\n" + memory : "";\n  const input = (previousInteractionId ? "" : SYSTEM_GUIDE + "\n\n") + context + "\n\nLearner message: " + message;
+  // Interaction history carries prior turns; send learner memory only on a new chat.
+  const context = !previousInteractionId && memory ? "\n\nRelevant learner memory (use only when helpful):\n" + memory : "";
+  const input = (previousInteractionId ? "" : SYSTEM_GUIDE + "\n\n") + context + "\n\nLearner message: " + message;
   const payload = { model: MODEL, input };
   if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
 
