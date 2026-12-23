@@ -68,3 +68,30 @@
 .auth-terms{font:400 8px "DM Sans";line-height:1.6}
 @media(max-width:850px){.auth-layout{grid-template-columns:1fr;max-width:560px;gap:22px;min-height:auto}.auth-story{padding:12px 4px 0}.auth-story .auth-brand{padding-bottom:35px}.auth-story>h1{font-size:clamp(42px,10vw,60px);letter-spacing:-2.5px}.story-divider{margin:20px 0}.story-block{margin-bottom:14px}.story-footer{display:none}.auth-card{margin-bottom:12px}}
 @media(max-width:520px){.auth-gate{padding:14px}.auth-layout{gap:18px}.auth-story .auth-brand{padding-bottom:25px}.story-kicker{font-size:7px;letter-spacing:1.2px}.auth-story>h1{font-size:43px;margin:16px 0 11px}.story-lead{font-size:11px}.story-block p{font-size:10px}.story-pill-row span{font-size:6px}.auth-card{padding:23px 19px;border-radius:17px}.auth-card h2{font-size:25px;margin-top:19px}}
+
+/* ZENVORA MOTION SYSTEM — refined, lightweight and reduced-motion aware */
+@keyframes zFadeUp{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes zFloat{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(0,-12px,0) rotate(2deg)}}
+@keyframes zOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes zPulse{0%,100%{box-shadow:0 0 0 0 #efaa6a22}50%{box-shadow:0 0 0 10px #efaa6a00}}
+@keyframes zShimmer{0%{background-position:160% 0}100%{background-position:-160% 0}}
+@keyframes zDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+@keyframes zGlow{0%,100%{opacity:.45;transform:scale(.94)}50%{opacity:.9;transform:scale(1.08)}}
+@keyframes zIntroLine{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.auth-story{animation:zFadeUp .85s cubic-bezier(.2,.7,.2,1) both}.auth-card{animation:zFadeUp .9s .12s cubic-bezier(.2,.7,.2,1) both}
+.auth-story .brand-mark{animation:zFloat 5s ease-in-out infinite}.story-kicker span{animation:zPulse 2.2s ease-in-out infinite}
+.auth-story:after{content:"";position:absolute;z-index:-1;right:2%;top:18%;width:210px;height:210px;border:1px solid #e9b77720;border-radius:50%;box-shadow:0 0 0 25px #e9b77708,0 0 0 52px #e9b77705;animation:zGlow 6s ease-in-out infinite;pointer-events:none}
+.story-divider{animation:zIntroLine 1.2s .45s both}.auth-card{transition:transform .35s ease,box-shadow .35s ease}.auth-card:hover{transform:translateY(-4px);box-shadow:0 38px 110px #0007}
+.auth-field input,.auth-submit,.auth-google,.nav-link,.primary-btn,.round-arrow,.stat-card,.panel,.course-thumb,.upgrade-card{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s ease,border-color .28s ease,background-color .28s ease}
+.auth-field input:focus{transform:translateY(-1px)}.auth-google:hover{transform:translateY(-2px);box-shadow:0 9px 22px #28232a12}.nav-link:hover{transform:translateX(4px)}
+.primary-btn:hover,.round-arrow:hover{transform:translateY(-3px)}.stat-card:hover,.panel:hover{transform:translateY(-3px);box-shadow:0 15px 38px #33252a0b;border-color:#f0dfd1}
+.course-row:hover .course-thumb{transform:scale(1.045) rotate(-2deg)}.hero-core{animation:zFloat 5.5s ease-in-out infinite}
+.orbit-one{animation:zOrbit 24s linear infinite}.orbit-two{animation:zOrbit 32s linear infinite reverse}.float-chip{animation:zFloat 4.5s ease-in-out infinite}.chip-two{animation-delay:-1.4s}.chip-three{animation-delay:-2.6s}
+.page{animation:zFadeUp .55s ease both}.welcome-row,.hero-card,.section-heading,.stats-grid,.content-grid,.video-section{animation:zFadeUp .65s cubic-bezier(.2,.7,.2,1) both}
+.hero-card{animation-delay:.06s}.section-heading{animation-delay:.12s}.stats-grid{animation-delay:.18s}.content-grid{animation-delay:.24s}.chat-message{animation:zFadeUp .28s ease both}
+.chat-message.thinking-message .message-bubble{min-width:150px;background:linear-gradient(110deg,#fff7f0 20%,#fff 42%,#fff7f0 64%);background-size:220% 100%;animation:zShimmer 2s linear infinite;border:1px solid #f5e5d8}
+.thinking-label{font-size:11px!important;color:#a16b4c!important;margin:0 0 8px!important;font-weight:700}.typing-dots{display:flex;align-items:center;gap:5px;height:12px}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:#e58a53;animation:zDot 1.05s ease-in-out infinite}.typing-dots span:nth-child(2){animation-delay:.15s}.typing-dots span:nth-child(3){animation-delay:.3s}
+.chat-message.thinking-message .message-avatar{animation:zPulse 1.8s ease-in-out infinite}.send-btn:disabled{opacity:.75;cursor:wait}
+@media(hover:none){.auth-card:hover,.stat-card:hover,.panel:hover{transform:none;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
