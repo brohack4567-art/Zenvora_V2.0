@@ -408,9 +408,20 @@ document.querySelectorAll(".payment-select").forEach(button => {
     document.getElementById("paymentChoice").textContent = selectedPaymentPlan.plan + " — ₹" + selectedPaymentPlan.amount + " / month";
     renderZenvoraUpiQr();
     document.getElementById("upiQrStatus").textContent = "QR ready for ₹" + selectedPaymentPlan.amount + ". Verify the payee name in your UPI app before paying.";
-    document.getElementById("paymentStatus").textContent = "Now enter the UTR from your PhonePe receipt.";
-    document.getElementById("paymentUtr").focus();
+    document.getElementById("paymentStatus").textContent = "Tap Pay via UPI, complete payment in your UPI app, then return here to submit.";
+    document.getElementById("payViaUpi").textContent = "Pay ₹" + selectedPaymentPlan.amount + " via UPI ↗";
   });
+});
+document.getElementById("payViaUpi")?.addEventListener("click", () => {
+  const status = document.getElementById("paymentStatus");
+  if (!selectedPaymentPlan) { status.textContent = "Choose a plan first."; return; }
+  const upiLink = "upi://pay?pa=" + encodeURIComponent(ZENVORA_UPI_ID)
+    + "&pn=" + encodeURIComponent("Zenvora")
+    + "&am=" + encodeURIComponent(selectedPaymentPlan.amount.toFixed(2))
+    + "&tn=" + encodeURIComponent("Zenvora " + selectedPaymentPlan.plan + " membership")
+    + "&cu=INR";
+  status.textContent = "Opening your UPI app… After paying, return to Zenvora and submit the request.";
+  window.location.href = upiLink;
 });
 document.getElementById("paymentForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -423,7 +434,8 @@ document.getElementById("paymentForm").addEventListener("submit", async event =>
     await window.ZENVORA_PAYMENT_STORE.submit(
       selectedPaymentPlan.plan, selectedPaymentPlan.amount,
       document.getElementById("paymentUtr").value,
-      document.getElementById("paymentNote").value
+      document.getElementById("paymentNote").value,
+      document.getElementById("paymentPhone").value
     );
     status.textContent = "Submitted. Your payment is pending admin verification; your plan is not active yet.";
     document.getElementById("paymentForm").reset();
@@ -454,7 +466,7 @@ async function loadPaymentQueue() {
       const heading = document.createElement("b");
       heading.textContent = request.plan + " · ₹" + request.amount + " · " + request.status;
       const info = document.createElement("p");
-      info.textContent = (request.email || request.uid) + " | UTR: " + request.utr + (request.note ? " | " + request.note : "");\n      if (request.phone) {\n        const phoneLine = document.createElement("p");\n        phoneLine.textContent = "Mobile: " + request.phone;\n        const callLink = document.createElement("a");\n        callLink.href = "tel:" + request.phone;\n        callLink.textContent = "Call user";\n        callLink.className = "payment-call-link";\n        phoneLine.append(" · ", callLink);\n        details.append(phoneLine);\n      }
+      info.textContent = (request.email || request.uid) + " | UTR: " + (request.utr || "Not provided") + (request.note ? " | " + request.note : "");\n      if (request.phone) {\n        const phoneLine = document.createElement("p");\n        phoneLine.textContent = "Mobile: " + request.phone;\n        const callLink = document.createElement("a");\n        callLink.href = "tel:" + request.phone;\n        callLink.textContent = "Call user";\n        callLink.className = "payment-call-link";\n        phoneLine.append(" · ", callLink);\n        details.append(phoneLine);\n      }
       details.append(heading, info);
       card.append(details);
       if (request.status === "pending") {
@@ -473,7 +485,7 @@ async function loadPaymentQueue() {
   } catch (error) { queue.replaceChildren(makeQueueText(error.message || "Could not load payment queue.")); }
 }
 async function decidePayment(request, approved) {
-  if (!confirm((approved ? "Approve" : "Reject") + " this payment? Verify the UTR in PhonePe first.")) return;
+  if (!confirm((approved ? "Approve" : "Reject") + " this payment? Verify the incoming payment in your bank / UPI app first.")) return;
   try {
     await window.ZENVORA_PAYMENT_STORE.decide(request, approved);
     await loadPaymentQueue();
