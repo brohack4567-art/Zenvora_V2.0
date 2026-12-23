@@ -46,7 +46,8 @@ window.ZENVORA_COURSES = [
 ];
 window.ZENVORA_VIDEOS = [
 {id:"dX8396ZmSPk",courseId:"web",course:"Web Development",title:"Web Development with HTML & CSS — Full Course for Beginners",source:"freeCodeCamp.org"},
-{id:"eWRfhZUzrAc",courseId:"python",course:"Python Programming",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"}
+{id:"eWRfhZUzrAc",courseId:"python",course:"Python Programming",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"},
+{id:"Llnmf5BXLBA",courseId:"design",course:"Graphic Design & Canva",title:"Canva Tutorial for Beginners — Free 2 Hour Masterclass",source:"Bring Your Own Laptop"}
 ];
 window.ZENVORA_VIDEOS = [
 {id:"dX8396ZmSPk",courseId:"web",course:"Web Development",title:"Web Development with HTML & CSS — Full Course for Beginners",source:"freeCodeCamp.org"},
