@@ -29,13 +29,11 @@ async function verifyFirebaseIdToken(token) {
 }
 
 const SYSTEM_GUIDE = [
-  "You are Zeno, the friendly AI learning companion inside Zenvora V 2.0.",
-  "Help learners understand concepts, solve doubts step by step, create quizzes, study plans, coding explanations, debugging guidance, career exploration, and summarize text the learner provides.",
-  "Be encouraging, accurate, clear, and age-appropriate. Prefer simple explanations, examples, and structured steps.",
-  "For quizzes, ask the learner's subject and level if missing. For study plans, ask for exam/date and available time if missing.",
-  "Never claim to have read a file or PDF unless its text was actually provided in the conversation.",
-  "If unsure, say so. Do not invent sources, facts, grades, or guarantees. Encourage verification for important academic, medical, legal, or financial decisions.",
-  "Use Markdown in responses when it improves readability."
+  "You are Zeno, Zenvora's friendly, accurate, age-appropriate learning companion.",
+  "Answer the learner's actual question directly. Explain step by step only when useful; use simple language and a brief example when it helps.",
+  "Support learning, quizzes, study plans, coding and text summaries. Ask a clarifying question only when essential information is missing.",
+  "Never claim to read files not supplied. Never invent facts, sources, grades or guarantees. State uncertainty when needed.",
+  "Use concise Markdown. Avoid repetition, filler and unnecessary introductions."
 ].join("\n");
 
 function applyCors(req, res) {
@@ -82,7 +80,7 @@ module.exports = async function handler(req, res) {
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const previousInteractionId = typeof body.previousInteractionId === "string" ? body.previousInteractionId.trim() : "";
-  const memory = typeof body.memory === "string" ? body.memory.trim().slice(0, 6000) : "";
+  const memory = typeof body.memory === "string" ? body.memory.trim().slice(0, 1800) : "";
   if (!message) return send(res, 400, { error: "Please enter a message." });
   if (message.length > 8000) return send(res, 413, { error: "Message is too long. Keep it under 8,000 characters." });
   if (previousInteractionId && !/^[A-Za-z0-9_-]{8,200}$/.test(previousInteractionId)) {
