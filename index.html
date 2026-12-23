@@ -5,26 +5,39 @@
   <meta name="theme-color" content="#fffaf5"><meta name="description" content="Zenvora V 2.0 — learn, build and grow.">
   <title>Zenvora V 2.0 — Learn. Build. Evolve.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css"><link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <section id="authGate" class="auth-gate">
-  <div class="auth-card">
-    <a class="brand auth-brand" href="#"><span class="brand-mark">Z<span>•</span></span><span><b>ZENVORA</b><small>VERSION 2.0</small></span></a>
-    <div class="auth-eyebrow">YOUR LEARNING SPACE</div>
-    <h1 id="authTitle">Welcome <em>back.</em></h1>
-    <p class="auth-subtitle" id="authSubtitle">Sign in to continue your Zenvora journey.</p>
-    <form id="authForm" class="auth-form">
-      <label id="nameField" class="auth-field hidden">Full name<input id="authName" type="text" autocomplete="name" placeholder="Your name"></label>
-      <label class="auth-field">Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-      <label class="auth-field">Password<input id="authPassword" type="password" autocomplete="current-password" placeholder="At least 6 characters" minlength="6" required></label>
-      <button class="auth-submit" id="authSubmit" type="submit">Sign in</button>
-    </form>
-    <button class="auth-google" id="googleSignIn" type="button"><span>G</span> Continue with Google</button>
-    <div class="auth-links"><button id="forgotPassword" type="button">Forgot password?</button><span id="authSwitchText">New to Zenvora?</span><button id="authSwitch" type="button">Create account</button></div>
-    <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
-    <small class="auth-terms">By continuing, you agree to use Zenvora responsibly.</small>
+  <div class="auth-layout">
+    <section class="auth-story">
+      <a class="brand auth-brand" href="#"><span class="brand-mark">Z<span>•</span></span><span><b>ZENVORA</b><small>VERSION 2.0</small></span></a>
+      <div class="story-kicker"><span></span> A SPACE TO LEARN, CREATE & EVOLVE</div>
+      <h1>Turn your<br>curiosity into<br><em>capability.</em></h1>
+      <p class="story-lead">A learning and creation ecosystem for the next generation of thinkers, builders and doers.</p>
+      <div class="story-divider"></div>
+      <div class="story-block"><span class="story-number">01</span><div><h2>Who is Zenvora for?</h2><p>Students, self-learners, curious beginners and ambitious creators who want to build real-world skills at their own pace.</p></div></div>
+      <div class="story-block"><span class="story-number">02</span><div><h2>Why was it created?</h2><p>To make learning feel practical, accessible and inspiring — bringing knowledge, guided practice and AI-powered support into one focused space.</p></div></div>
+      <div class="story-pill-row"><span>LEARN WITH PURPOSE</span><span>CREATE WITH CONFIDENCE</span><span>GROW EVERY DAY</span></div>
+      <div class="story-footer">YOUR IDEAS DESERVE ROOM TO GROW <span>✦</span></div>
+    </section>
+    <section class="auth-card">
+      <div class="auth-card-top"><span class="auth-eyebrow">YOUR NEXT CHAPTER STARTS HERE</span><span class="secure-pill">✦ PERSONAL WORKSPACE</span></div>
+      <h2 id="authTitle">Create your <em>account.</em></h2>
+      <p class="auth-subtitle" id="authSubtitle">Join Zenvora and build a learning space that grows with you.</p>
+      <form id="authForm" class="auth-form">
+        <label id="nameField" class="auth-field">Full name<input id="authName" type="text" autocomplete="name" placeholder="Enter your name" required></label>
+        <label class="auth-field">Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+        <label class="auth-field">Password<input id="authPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required></label>
+        <button class="auth-submit" id="authSubmit" type="submit">Create account <span>↗</span></button>
+      </form>
+      <div class="auth-or"><span>OR CONTINUE WITH</span></div>
+      <button class="auth-google" id="googleSignIn" type="button"><span>G</span> Continue with Google</button>
+      <div class="auth-links"><span id="authSwitchText">Already have an account?</span><button id="authSwitch" type="button">Sign in</button><button id="forgotPassword" type="button" class="hidden">Forgot password?</button></div>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <small class="auth-terms">By creating an account, you agree to use Zenvora responsibly.</small>
+    </section>
   </div>
 </section>
 
