@@ -19,6 +19,7 @@ const db = getFirestore(app);
 isSupported().then(supported => { if (supported) getAnalytics(app); }).catch(() => {});
 
 window.ZENVORA_API_BASE = "https://zenvorav20.vercel.app";
+window.ZENVORA_GET_ID_TOKEN = () => auth.currentUser?.getIdToken() || Promise.resolve(null);
 
 const gate = document.getElementById("authGate");
 const shell = document.getElementById("appShell");
