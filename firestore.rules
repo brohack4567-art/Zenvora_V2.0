@@ -1,17 +1,43 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each signed-in user can access only their own account document.
-    match /users/{userId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && request.auth.uid == "w5RwzvSXF1VQseWRScPwnwlPRCF3";
+    }
 
-      // Private per-user data: courses, progress, saved items, and AI history.
+    match /users/{userId} {
+      allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
       match /{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if signedIn() && request.auth.uid == userId;
       }
     }
 
-    // Deny access to every collection not explicitly covered above.
+    // Customers can create their own pending request. Only the fixed admin UID
+    // can read the full queue or change a request after submission.
+    match /paymentRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == "pending"
+        && request.resource.data.plan in ["Basic", "Pro", "Premium"]
+        && request.resource.data.amount in [49, 149, 299]
+        && request.resource.data.utr is string
+        && request.resource.data.utr.size() >= 8
+        && request.resource.data.utr.size() <= 40
+        && request.resource.data.keys().hasOnly(["uid", "email", "plan", "amount", "utr", "note", "status", "submittedAt"]);
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    // Subscription records can only be written by the admin; users can read
+    // their own subscription state.
+    match /subscriptions/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
