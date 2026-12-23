@@ -26,6 +26,10 @@ function showView(view) {
   document.getElementById("genericHeading").textContent = item[2];
   document.getElementById("genericSymbol").textContent = item[3];
   navLinks.forEach(link => link.classList.toggle("active", link.dataset.view === view));
+  const activeView = isAI ? aiView : (isHome ? homeView : genericView);
+  activeView.classList.remove("view-enter");
+  void activeView.offsetWidth;
+  activeView.classList.add("view-enter");
   document.getElementById("sidebar").classList.remove("open");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
