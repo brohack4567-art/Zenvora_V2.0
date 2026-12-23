@@ -47,7 +47,7 @@
     <div class="workspace-label">WORKSPACE</div>
     <nav class="nav-list">
       <a class="nav-link active" href="#home" data-view="home"><span class="nav-icon">⌂</span> Overview</a>
-      <a class="nav-link" href="#academy" data-view="academy"><span class="nav-icon">▤</span> Academy <span class="nav-count">08</span></a>
+      <a class="nav-link" href="#academy" data-view="academy"><span class="nav-icon">▤</span> Academy <span class="nav-count">06</span></a>
       <a class="nav-link" href="#ai" data-view="ai"><span class="nav-icon">✦</span> Zeno AI <span class="nav-count ai-count">AI</span></a>
       <a class="nav-link" href="#labs" data-view="labs"><span class="nav-icon">⌘</span> Labs</a>
       <a class="nav-link" href="#play" data-view="play"><span class="nav-icon">✧</span> Zenvora Play</a>
@@ -117,6 +117,30 @@
     <div id="chatMessages" class="chat-messages"><div class="chat-message assistant"><div class="message-avatar">Z</div><div class="message-bubble"><p>Hi! I'm Zeno. What would you like to learn today?</p></div></div></div>
     <div class="zeno-prompts"><button type="button" data-prompt="Explain a difficult topic to me in simple words.">Explain a topic</button><button type="button" data-prompt="Create a short quiz to test my knowledge.">Create a quiz</button><button type="button" data-prompt="Make me a realistic study plan for this week.">Study plan</button></div>
     <form id="chatForm" class="zeno-chat-form"><textarea id="chatInput" rows="2" placeholder="Ask Zeno anything…" aria-label="Message Zeno"></textarea><button id="sendBtn" type="submit">➤</button></form>
+    <section class="video-analysis-panel" aria-labelledby="videoAnalysisTitle">
+      <div class="video-analysis-head"><div><div class="eyebrow">SHOW YOUR WORK</div><h3 id="videoAnalysisTitle">Zeno Video Analysis</h3><p>Upload a short sample. Zeno will review it and generate a score with actionable feedback.</p></div><span class="analysis-mark">AI REVIEW</span></div>
+      <form id="videoAnalysisForm" class="video-analysis-form">
+        <label class="analysis-field">What are you submitting?
+          <select id="videoAnalysisType" required>
+            <option value="video-editing">Video editing</option>
+            <option value="music-production">Music production</option>
+            <option value="ai-project">AI / Generative AI project</option>
+            <option value="web-development">Web development demo</option>
+            <option value="graphic-design">Graphic design / motion design</option>
+            <option value="general">General creative work</option>
+          </select>
+        </label>
+        <label class="analysis-field">What should Zeno focus on? <span>(optional)</span>
+          <textarea id="videoAnalysisBrief" rows="2" maxlength="1200" placeholder="Describe your goal, tools used, or what you want feedback on…"></textarea>
+        </label>
+        <label class="video-upload-zone" for="videoAnalysisFile"><span class="upload-symbol">＋</span><b>Choose a video sample</b><small>MP4, MOV or WebM · Maximum 15 MB</small><input id="videoAnalysisFile" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required></label>
+        <div id="videoPreviewWrap" class="video-preview-wrap hidden"><video id="videoAnalysisPreview" controls playsinline></video><div id="videoFileName" class="video-file-name"></div></div>
+        <button id="analyzeVideoBtn" class="primary-btn video-analyze-btn" type="submit">Analyze my video ↗</button>
+        <p id="videoAnalysisStatus" class="video-analysis-status" role="status" aria-live="polite">Your video is uploaded privately under your signed-in account. Maximum size: 15 MB.</p>
+      </form>
+      <div id="videoAnalysisResult" class="video-analysis-result hidden" aria-live="polite"></div>
+      <small class="analysis-disclaimer">Scores are AI-estimated learning feedback, not official grades or professional certification. Video analysis uses Gemini and may consume API quota.</small>
+    </section>
     <small class="zeno-disclaimer">Check important information with trusted sources. Do not share passwords or sensitive personal information.</small>
   </div>
 </section>
