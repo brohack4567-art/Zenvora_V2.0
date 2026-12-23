@@ -24,11 +24,10 @@ service cloud.firestore {
         && request.resource.data.plan in ["Basic", "Pro", "Premium"]
         && request.resource.data.amount in [49, 149, 299]
         && request.resource.data.utr is string
-        && request.resource.data.utr.size() >= 8
-        && request.resource.data.utr.size() <= 40
+        && (request.resource.data.utr.size() == 0 || (request.resource.data.utr.size() >= 8 && request.resource.data.utr.size() <= 40))
         && request.resource.data.phone is string
         && request.resource.data.phone.matches("^[0-9]{10}$")
-        && request.resource.data.keys().hasOnly(["uid", "email", "plan", "amount", "utr", "phone", "note", "status", "submittedAt"]);
+        && request.resource.data.keys().hasOnly(["uid", "email", "plan", "amount", "utr", "phone", "upiId", "paymentMethod", "note", "status", "submittedAt"]);
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
