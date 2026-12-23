@@ -63,9 +63,9 @@ window.ZENVORA_RESET_SESSION = resetZenoSession;
 
 function compactMemory(value, maxChars = 1800) {
   const lines = String(value || "")
-    .replace(/\\r/g, "")
-    .split(/[\\n;]+/)
-    .map(line => line.replace(/^[-•\\s]+/, "").replace(/\\s+/g, " ").trim())
+    .replace(/\r/g, "")
+    .split(/[\n;]+/)
+    .map(line => line.replace(/^[-•\s]+/, "").replace(/\s+/g, " ").trim())
     .filter(Boolean);
   const unique = [];
   const seen = new Set();
@@ -74,15 +74,14 @@ function compactMemory(value, maxChars = 1800) {
     if (!seen.has(key)) { seen.add(key); unique.push(line); }
   }
   let result = "";
-  // Keep the newest facts first when the memory budget is reached.
+  // Prefer recent notes while keeping a small prompt-memory budget.
   for (const line of unique.reverse()) {
-    const next = result ? result + "\\n" + line : line;
+    const next = result ? result + "\n" + line : line;
     if (next.length > maxChars) continue;
     result = next;
   }
   return result;
 }
-
 function addMessage(role, text) {
   const row = document.createElement("div");
   row.className = "chat-message " + role;
@@ -140,11 +139,11 @@ async function sendToZeno(message) {
   if (!clean || isSending) return;
   const store = window.ZENVORA_CHAT_STORE;
   if (/^(remember:|याद रखना:|याद रखो:)/i.test(clean)) {
-    const note = clean.replace(/^(remember:|याद रखना:|याद रखो:)\\s*/i, "").trim();
+    const note = clean.replace(/^(remember:|याद रखना:|याद रखो:)\s*/i, "").trim();
     if (!note) return;
     if (!store) { addMessage("assistant", "Your account memory is not ready. Please sign in again."); return; }
     try {
-      personalMemory = compactMemory([personalMemory, note].filter(Boolean).join("\\n"));
+      personalMemory = compactMemory([personalMemory, note].filter(Boolean).join("\n"));
       await store.saveMemory(personalMemory);
       await store.saveMessage("user", clean);
       await store.saveMessage("assistant", "I'll keep that in your Zenvora account memory.");
