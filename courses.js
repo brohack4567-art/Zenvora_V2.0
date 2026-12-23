@@ -16,6 +16,7 @@ window.ZENVORA_COURSES = [
 { id:"ai",category:"Technology",level:"Beginner",duration:"4 weeks",title:"AI & Generative AI Essentials",tag:"UNDERSTAND THE FUTURE",icon:"✦",color:"purple",description:"Understand machine learning, generative AI, prompting, responsible use and practical AI workflows.",project:"Design a safe AI study assistant workflow with a prompt library.",modules:[
 ["AI foundations",["What AI is and is not","Machine learning vs deep learning","Where AI is used in daily life"]],
 ["Generative AI",["How language models generate text","Images, audio and multimodal AI","Strengths, limitations and hallucinations"]],
+["AI tools in practice",["Use AI for research and brainstorming","Create images and improve workflows","Evaluate outputs and verify facts"]],
 ["Prompt engineering",["Give context, task and constraints","Use examples and structured output","Iterate, evaluate and improve prompts"]],
 ["Responsible AI",["Privacy and data safety","Bias, copyright and academic integrity","Build a personal AI-assisted workflow"]]},
 { id:"design",category:"Creative",level:"Beginner",duration:"4 weeks",title:"Graphic Design & Canva",tag:"DESIGN WITH INTENTION",icon:"✧",color:"orange",description:"Learn visual hierarchy, typography, colour, layout and create polished social and event graphics.",project:"Create a consistent 5-piece visual campaign for an event.",modules:[
@@ -23,9 +24,11 @@ window.ZENVORA_COURSES = [
 ["Typography and colour",["Font pairing and readability","Colour theory and palettes","Build a reusable visual style"]],
 ["Canva workflow",["Canvas sizes and layout grids","Images, shapes and text effects","Brand kits and reusable templates"]],
 ["Create and export",["Design a social media post","Create a poster and thumbnail","Export formats and quality checks"]]},
-{ id:"video",category:"Creative",level:"Beginner",duration:"4 weeks",title:"Video Editing & Storytelling",tag:"EDIT WITH PURPOSE",icon:"▶",color:"green",description:"Learn storytelling, pacing, cuts, sound, captions, colour and export for short-form video.",project:"Produce a 30–60 second story-driven reel.",modules:[
+{ id:"video",category:"Creative",level:"Beginner",duration:"4 weeks",title:"Video Editing & Storytelling",tag:"EDIT WITH PURPOSE",icon:"▶",color:"green",description:"Learn storytelling, pacing, cuts, sound, captions, colour and export for short-form video.",project:"Produce a 30–60 second story-driven reel.",software:{desktop:["Wondershare Filmora","DaVinci Resolve","CapCut PC"],mobile:["CapCut Mobile","KwaiCut"]},modules:[
 ["Story before effects",["Hook, build-up and payoff","Plan a shot list and timeline","Choose music and set the mood"]],
 ["Editing fundamentals",["Import, organise and trim clips","Cuts, transitions and pacing","Use B-roll and match action"]],
+["Desktop editing tools",["Wondershare Filmora: timeline, titles and effects","DaVinci Resolve: editing, colour and Fairlight audio","CapCut PC: captions, effects and export"]],
+["Mobile editing tools",["CapCut Mobile: projects, layers and keyframes","KwaiCut: mobile editing workflow and tools","Choose the right editor for each project"]],
 ["Sound and visuals",["Voice, music and sound effects","Basic colour correction","Captions, titles and readable text"]],
 ["Publish professionally",["Vertical formats and safe zones","Export settings and compression","Review retention and improve the edit"]]},
 { id:"music",category:"Creative",level:"Beginner",duration:"4 weeks",title:"Music & Audio Production",tag:"MAKE SOUND MATTER",icon:"♫",color:"green",description:"Explore rhythm, melody, arrangement, recording and beginner-friendly audio production.",project:"Create a 45-second original music cue or podcast intro.",modules:[
@@ -33,16 +36,7 @@ window.ZENVORA_COURSES = [
 ["Music building blocks",["Rhythm and drum patterns","Melody, scales and chords","Bass and harmonic movement"]],
 ["Recording and arranging",["Microphone and room basics","Arrange intro, verse and hook","Layering and basic effects"]],
 ["Mix and export",["Balance levels and panning","EQ, compression and reverb basics","Export and review your mix"]]},
-{ id:"problem",category:"Career Skills",level:"Beginner",duration:"3 weeks",title:"Problem Solving & Critical Thinking",tag:"THINK CLEARLY",icon:"◇",color:"blue",description:"Break down complex problems, reason with evidence, evaluate options and communicate solutions.",project:"Document a real problem and present a tested solution.",modules:[
-["Define the problem",["Separate symptoms from causes","Ask better questions","Write a clear problem statement"]],
-["Reason with evidence",["Facts, assumptions and opinions","Find reliable evidence","Spot bias and weak arguments"]],
-["Generate solutions",["Brainstorm without judging","Compare impact, effort and risk","Choose a testable solution"]],
-["Test and communicate",["Build a small experiment","Measure results and learn","Present a clear recommendation"]]},
-{ id:"cyber",category:"Technology",level:"Beginner",duration:"4 weeks",title:"Cyber Safety & Digital Literacy",tag:"STAY SAFE ONLINE",icon:"◈",color:"blue",description:"Learn account security, privacy, phishing awareness, safe browsing and responsible digital behaviour.",project:"Create a personal digital-safety checklist and threat-awareness guide.",modules:[
-["Digital foundations",["How accounts and identity work","Passwords and password managers","Multi-factor authentication"]],
-["Threat awareness",["Phishing and social engineering","Malware and unsafe downloads","Recognise suspicious links and messages"]],
-["Privacy and protection",["App permissions and data sharing","Device updates and backups","Secure Wi-Fi and browsing habits"]],
-["Responsible digital life",["Digital footprint and reputation","Copyright and respectful communication","Build your safety checklist"]]}
+
 ];
 window.ZENVORA_VIDEOS = [
 {id:"dX8396ZmSPk",courseId:"web",course:"Web Development",title:"Web Development with HTML & CSS — Full Course for Beginners",source:"freeCodeCamp.org"},
@@ -51,7 +45,11 @@ window.ZENVORA_VIDEOS = [
 ];
 window.ZENVORA_VIDEOS = [
 {id:"dX8396ZmSPk",courseId:"web",course:"Web Development",title:"Web Development with HTML & CSS — Full Course for Beginners",source:"freeCodeCamp.org"},
-{id:"eWRfhZUzrAc",courseId:"python",course:"Python Programming",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"}
+{id:"eWRfhZUzrAc",courseId:"python",course:"Python Programming",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"},
+{id:"Llnmf5BXLBA",courseId:"design",course:"Graphic Design & Canva",title:"Canva Tutorial for Beginners — Free 2 Hour Masterclass",source:"Bring Your Own Laptop"},
+{id:"cZaNf2rA30k",courseId:"ai",course:"AI & Generative AI",title:"Introduction to Generative AI",source:"Google Cloud"},
+{id:"1UYjOOmzetY",courseId:"video",course:"Video Editing",title:"Filmora Step by Step Guide — Beginner Tutorial",source:"Wondershare Filmora"},
+{id:"UnjKWSlwZWM",courseId:"music",course:"Music & Audio Production",title:"Music Production for Beginners — FL Studio Course",source:"freeCodeCamp.org"}
 ];
 window.ZENVORA_LESSON_TEXT = {
 "How websites work":"A website is a collection of resources delivered to a browser. The browser requests files from a server, then interprets HTML for structure, CSS for presentation and JavaScript for behaviour. Try opening Developer Tools and inspecting the Elements panel.",
@@ -94,5 +92,5 @@ window.ZENVORA_RESOURCES = [
 ["Python official tutorial","Python language fundamentals","https://docs.python.org/3/tutorial/"],
 ["Canva Design School","Design fundamentals and Canva tutorials","https://www.canva.com/designschool/"],
 ["Google AI learning","AI and generative AI learning resources","https://ai.google/learn/"],
-["YouTube · Web Development","HTML, CSS and JavaScript video lessons","https://www.youtube.com/results?search_query=beginner+web+development+html+css+javascript+course"],["YouTube · Python","Python beginner tutorials and projects","https://www.youtube.com/results?search_query=python+beginner+full+course+projects"],["YouTube · AI","Generative AI and prompt engineering lessons","https://www.youtube.com/results?search_query=generative+ai+prompt+engineering+beginner+course"],["YouTube · Graphic Design","Canva and graphic design fundamentals","https://www.youtube.com/results?search_query=canva+graphic+design+beginner+course"],["YouTube · Video Editing","Short-form editing and storytelling tutorials","https://www.youtube.com/results?search_query=video+editing+storytelling+beginner+course"],["YouTube · Audio","Music production basics and mixing tutorials","https://www.youtube.com/results?search_query=music+production+beginner+course"],["YouTube · Critical Thinking","Critical thinking and problem-solving lessons","https://www.youtube.com/results?search_query=critical+thinking+problem+solving+course"],["YouTube · Cyber Safety","Online safety and cybersecurity awareness lessons","https://www.youtube.com/results?search_query=cyber+safety+digital+literacy+beginner+course"]
+["YouTube · Web Development","HTML, CSS and JavaScript video lessons","https://www.youtube.com/results?search_query=beginner+web+development+html+css+javascript+course"],["YouTube · Python","Python beginner tutorials and projects","https://www.youtube.com/results?search_query=python+beginner+full+course+projects"],["YouTube · AI","Generative AI and prompt engineering lessons","https://www.youtube.com/results?search_query=generative+ai+prompt+engineering+beginner+course"],["YouTube · Graphic Design","Canva and graphic design fundamentals","https://www.youtube.com/results?search_query=canva+graphic+design+beginner+course"],["YouTube · Video Editing","Short-form editing and storytelling tutorials","https://www.youtube.com/results?search_query=video+editing+storytelling+beginner+course"],["YouTube · Audio","Music production basics and mixing tutorials","https://www.youtube.com/results?search_query=music+production+beginner+course"],["Blackmagic Design · DaVinci Resolve Training","Official DaVinci Resolve editing, colour and audio lessons","https://www.blackmagicdesign.com/products/davinciresolve/training"],["Wondershare Filmora Guide","Official Filmora getting-started and editing tutorials","https://filmora.wondershare.com/guide-get-started/"],["YouTube · CapCut PC","Beginner CapCut desktop editing tutorials","https://www.youtube.com/results?search_query=CapCut+PC+complete+beginner+tutorial"],["YouTube · CapCut Mobile","Beginner CapCut mobile editing tutorials","https://www.youtube.com/results?search_query=CapCut+mobile+editing+beginner+tutorial"],["YouTube · KwaiCut","KwaiCut mobile editor tutorials","https://www.youtube.com/results?search_query=KwaiCut+mobile+video+editor+tutorial"]
 ];
