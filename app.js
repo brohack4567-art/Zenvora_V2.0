@@ -117,6 +117,22 @@ async function sendToZeno(message) {
   const clean = String(message || "").trim();
   if (!clean || isSending) return;
   const store = window.ZENVORA_CHAT_STORE;
+  if (/^(remember:|याद रखना:|याद रखो:)/i.test(clean)) {
+    const note = clean.replace(/^(remember:|याद रखना:|याद रखो:)\\s*/i, "").trim();
+    if (!note) return;
+    if (!store) { addMessage("assistant", "Your account memory is not ready. Please sign in again."); return; }
+    try {
+      personalMemory = [personalMemory, note].filter(Boolean).join("\\n").slice(-6000);
+      await store.saveMemory(personalMemory);
+      await store.saveMessage("user", clean);
+      await store.saveMessage("assistant", "I'll keep that in your Zenvora account memory.");
+      addMessage("user", clean);
+      addMessage("assistant", "I'll keep that in your Zenvora account memory.");
+    } catch (error) {
+      addMessage("assistant", "I couldn't save that memory. Please check your connection and try again.");
+    }
+    return;
+  }
   addMessage("user", clean);
   chatInput.value = "";
   setBusy(true);
