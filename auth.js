@@ -23,6 +23,48 @@ window.ZENVORA_API_BASE = "https://zenvorav20.vercel.app";
 window.ZENVORA_GET_ID_TOKEN = () => auth.currentUser?.getIdToken() || Promise.resolve(null);
 
 // Every Zeno record is stored below the authenticated user's own UID.
+window.ZENVORA_IS_ADMIN_UID = "w5RwzvSXF1VQseWRScPwnwlPRCF3";
+window.ZENVORA_PAYMENT_STORE = {
+  async submit(plan, amount, utr, note) {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Please sign in again.");
+    const cleanUtr = String(utr || "").trim();
+    if (cleanUtr.length < 8) throw new Error("Enter a valid UTR / transaction reference.");
+    const existing = await getDocs(query(collection(db, "paymentRequests"), orderBy("submittedAt", "desc"), limit(100)));
+    if (existing.docs.some(item => String(item.data().utr || "").toLowerCase() === cleanUtr.toLowerCase())) {
+      throw new Error("This transaction reference has already been submitted.");
+    }
+    return addDoc(collection(db, "paymentRequests"), {
+      uid: user.uid, email: user.email || "", plan: String(plan), amount: Number(amount),
+      utr: cleanUtr, note: String(note || "").slice(0, 160), status: "pending",
+      submittedAt: serverTimestamp()
+    });
+  },
+  async list() {
+    const user = auth.currentUser;
+    if (!user || user.uid !== window.ZENVORA_IS_ADMIN_UID) throw new Error("Admin access required.");
+    const snap = await getDocs(query(collection(db, "paymentRequests"), orderBy("submittedAt", "desc"), limit(100)));
+    return snap.docs.map(item => ({ id: item.id, ...item.data() }));
+  },
+  async decide(request, approved) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== window.ZENVORA_IS_ADMIN_UID) throw new Error("Admin access required.");
+    const status = approved ? "approved" : "rejected";
+    await setDoc(doc(db, "paymentRequests", request.id), {
+      status, reviewedAt: serverTimestamp(), reviewedBy: user.uid
+    }, { merge: true });
+    if (approved) {
+      const duration = 30 * 24 * 60 * 60 * 1000;
+      const expiresAt = new Date(Date.now() + duration);
+      await setDoc(doc(db, "subscriptions", request.uid), {
+        uid: request.uid, plan: request.plan, amount: request.amount,
+        status: "active", startsAt: serverTimestamp(), expiresAt,
+        paymentRequestId: request.id, updatedAt: serverTimestamp()
+      });
+    }
+  }
+};
+
 window.ZENVORA_CHAT_STORE = {
   async load() {
     const user = auth.currentUser;
@@ -226,7 +268,7 @@ onAuthStateChanged(auth, async user => {
     document.getElementById("sideUserEmail").textContent = user.email || "Signed in";
     document.getElementById("sideAvatar").textContent = initial;
     document.getElementById("topAvatar").textContent = initial;
-    window.dispatchEvent(new CustomEvent("zenvora-user-ready", { detail: { uid: user.uid } }));
+    window.dispatchEvent(new CustomEvent("zenvora-user-ready", { detail: { uid: user.uid, isAdmin: user.uid === window.ZENVORA_IS_ADMIN_UID } }));
   } else {
     window.dispatchEvent(new Event("zenvora-user-signed-out"));
     shell.classList.add("hidden");
