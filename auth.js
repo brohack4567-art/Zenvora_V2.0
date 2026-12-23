@@ -200,7 +200,9 @@ onAuthStateChanged(auth, async user => {
     document.getElementById("sideUserEmail").textContent = user.email || "Signed in";
     document.getElementById("sideAvatar").textContent = initial;
     document.getElementById("topAvatar").textContent = initial;
+    window.dispatchEvent(new CustomEvent("zenvora-user-ready", { detail: { uid: user.uid } }));
   } else {
+    window.dispatchEvent(new Event("zenvora-user-signed-out"));
     shell.classList.add("hidden");
     gate.classList.remove("hidden");
   }
