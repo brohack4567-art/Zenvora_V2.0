@@ -343,6 +343,7 @@ const videoPreviewWrap = document.getElementById("videoPreviewWrap");
 const videoFileName = document.getElementById("videoFileName");
 const videoStatus = document.getElementById("videoAnalysisStatus");
 const videoResult = document.getElementById("videoAnalysisResult");
+const videoProgressWrap = document.getElementById("videoUploadProgressWrap");
 const videoProgress = document.getElementById("videoUploadProgress");
 const videoProgressLabel = document.getElementById("videoUploadProgressLabel");
 const videoPauseBtn = document.getElementById("videoPauseBtn");
@@ -431,7 +432,7 @@ videoForm?.addEventListener("submit", async event => {
   videoResumeBtn?.classList.add("hidden");
   videoCancelBtn?.classList.add("hidden");
   videoDeleteBtn?.classList.add("hidden");
-  if (videoProgress) { videoProgress.value = 0; videoProgress.classList.remove("hidden"); }
+  if (videoProgress) { videoProgress.value = 0; videoProgressWrap?.classList.remove("hidden"); }
   videoResult.classList.add("hidden");
   try {
     const idToken = await window.ZENVORA_GET_ID_TOKEN?.();
