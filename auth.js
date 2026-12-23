@@ -88,27 +88,48 @@ let mode = "login";
 
 async function initializeUserWorkspace(user) {
   const userRef = doc(db, "users", user.uid);
+  const zenoSessionRef = doc(db, "users", user.uid, "zeno", "session");
+  const zenoMemoryRef = doc(db, "users", user.uid, "zeno", "memory");
   const snapshot = await getDoc(userRef);
-  if (!snapshot.exists()) {
+  const isNewWorkspace = !snapshot.exists();
+
+  if (isNewWorkspace) {
+    // A new UID always receives a clean, independent workspace.
     await setDoc(userRef, {
       uid: user.uid,
+      schemaVersion: 2,
+      workspaceStatus: "fresh",
       displayName: user.displayName || user.email?.split("@")[0] || "Zenvora Learner",
       email: user.email || "",
       photoURL: user.photoURL || "",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-      settings: { theme: "system" },
-      progress: { coursesCompleted: 0, xp: 0, streak: 0 },
+      settings: { theme: "system", notifications: true },
+      progress: { coursesCompleted: 0, xp: 0, streak: 0, lessonsCompleted: 0 },
       savedItems: []
     });
+    await Promise.all([
+      setDoc(zenoSessionRef, { interactionId: null, updatedAt: serverTimestamp() }),
+      setDoc(zenoMemoryRef, { summary: "", updatedAt: serverTimestamp() })
+    ]);
   } else {
     await setDoc(userRef, {
+      schemaVersion: 2,
       displayName: user.displayName || user.email?.split("@")[0] || "Zenvora Learner",
       email: user.email || "",
       photoURL: user.photoURL || "",
       lastLoginAt: serverTimestamp(),
       updatedAt: serverTimestamp()
     }, { merge: true });
+    // Backfill only missing defaults; never overwrite an existing learner's data.
+    const [sessionSnapshot, memorySnapshot] = await Promise.all([
+      getDoc(zenoSessionRef),
+      getDoc(zenoMemoryRef)
+    ]);
+    const defaults = [];
+    if (!sessionSnapshot.exists()) defaults.push(setDoc(zenoSessionRef, { interactionId: null, updatedAt: serverTimestamp() }));
+    if (!memorySnapshot.exists()) defaults.push(setDoc(zenoMemoryRef, { summary: "", updatedAt: serverTimestamp() }));
+    if (defaults.length) await Promise.all(defaults);
   }
 }
 
