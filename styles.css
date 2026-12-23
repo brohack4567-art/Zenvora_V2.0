@@ -20,3 +20,51 @@
 .zeno-panel{max-width:850px;margin:20px auto 0;padding:22px}.zeno-heading{display:flex;align-items:center;gap:11px;padding-bottom:15px;border-bottom:1px solid #f1eef0}.zeno-mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#ef874b,#e8b65d);color:white;font-weight:800}.zeno-heading b,.zeno-heading small{display:block}.zeno-heading b{font:700 13px Manrope}.zeno-heading small{font-size:9px;color:#aaa;margin-top:3px}
 .chat-messages{height:340px;overflow:auto;padding:18px 2px;display:flex;flex-direction:column;gap:13px}.chat-message{display:flex;gap:9px;align-items:flex-start}.chat-message.user{flex-direction:row-reverse}.message-avatar{width:27px;height:27px;flex:none;border-radius:9px;background:#fff0e5;color:#d87540;display:grid;place-items:center;font-size:11px;font-weight:800}.chat-message.user .message-avatar{background:#f0edff;color:#896bd0}.message-bubble{max-width:80%;padding:10px 13px;border-radius:11px;background:#faf8f6;color:#4f4a4e;font-size:11px;line-height:1.65}.chat-message.user .message-bubble{background:#fff0e5}.message-bubble p{margin:0;white-space:pre-wrap}.zeno-prompts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.zeno-prompts button{border:1px solid #f0e5dc;background:#fffaf6;border-radius:20px;padding:7px 10px;color:#b66d43;font-size:9px;cursor:pointer}.zeno-chat-form{display:flex;align-items:center;gap:9px;border:1px solid #eee7e2;border-radius:11px;padding:7px}.zeno-chat-form textarea{flex:1;resize:vertical;border:0;outline:0;padding:7px;font:11px "DM Sans";min-width:0}.zeno-chat-form button{width:36px;height:36px;border:0;border-radius:9px;background:linear-gradient(135deg,#ed8148,#e9ad5c);color:white;font-size:17px;cursor:pointer}.zeno-chat-form button:disabled{opacity:.5}.zeno-disclaimer{display:block;margin-top:10px;color:#aaa;font-size:8px}
 @media(max-width:520px){.auth-card{padding:25px 20px}.zeno-panel{padding:14px}.chat-messages{height:300px}}
+
+
+/* Premium Zenvora welcome + account creation */
+.auth-gate{min-height:100svh;display:grid;place-items:center;padding:clamp(16px,3vw,42px);background:#101116;position:relative;overflow:hidden}
+.auth-gate:before,.auth-gate:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+.auth-gate:before{width:620px;height:620px;left:-260px;top:-300px;background:radial-gradient(circle,#e88b4b25,transparent 68%)}
+.auth-gate:after{width:680px;height:680px;right:-300px;bottom:-380px;background:radial-gradient(circle,#d6a65a1c,transparent 68%)}
+.auth-layout{width:min(1180px,100%);min-height:680px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(390px,.78fr);align-items:stretch;gap:clamp(28px,6vw,84px);position:relative;z-index:1}
+.auth-story{padding:clamp(24px,4vw,52px) 0;display:flex;flex-direction:column;color:#fff;min-width:0}
+.auth-story .auth-brand{padding:0 0 54px;color:#fff}
+.auth-story .brand-mark{box-shadow:0 10px 30px #e88b4b35}
+.story-kicker{display:flex;align-items:center;gap:10px;color:#d9ae82;font:800 9px "Plus Jakarta Sans",sans-serif;letter-spacing:2px}
+.story-kicker span{width:7px;height:7px;border-radius:50%;background:#eaa66d;box-shadow:0 0 0 5px #eaa66d18}
+.auth-story>h1{font:800 clamp(43px,6vw,76px)/1.08 "Plus Jakarta Sans",Manrope,sans-serif;letter-spacing:-4px;margin:22px 0 16px;color:#fff}
+.auth-story>h1 em{font-style:normal;background:linear-gradient(100deg,#f3a66c,#e9c783);-webkit-background-clip:text;background-clip:text;color:transparent}
+.story-lead{max-width:510px;color:#b9b4b5;font:400 14px/1.85 "DM Sans",sans-serif;margin:0}
+.story-divider{height:1px;width:min(100%,520px);background:linear-gradient(90deg,#ffffff25,transparent);margin:28px 0 23px}
+.story-block{display:grid;grid-template-columns:35px 1fr;gap:13px;max-width:540px;margin:0 0 20px}
+.story-number{font:700 10px "Plus Jakarta Sans";color:#e6a56f;padding-top:3px;letter-spacing:1px}
+.story-block h2{font:700 14px "Plus Jakarta Sans";margin:0 0 6px;color:#fff}
+.story-block p{font:400 11px/1.8 "DM Sans";color:#aaa5a7;margin:0;max-width:480px}
+.story-pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.story-pill-row span{border:1px solid #ffffff1b;border-radius:30px;padding:8px 11px;color:#d1c3b9;font:700 7px "Plus Jakarta Sans";letter-spacing:1px}
+.story-footer{margin-top:auto;padding-top:35px;color:#827b7e;font:700 8px "Plus Jakarta Sans";letter-spacing:1.6px}
+.story-footer span{color:#e8ad72;margin-left:7px}
+.auth-card{align-self:center;width:100%;padding:clamp(25px,3vw,39px);border:1px solid #ffffff1c;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#fffdfb 100%);box-shadow:0 30px 100px #0006}
+.auth-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.auth-eyebrow{font:800 8px "Plus Jakarta Sans";letter-spacing:1.4px;color:#c17c50}
+.secure-pill{border-radius:30px;padding:7px 9px;background:#fff5eb;color:#b77a50;font:700 7px "Plus Jakarta Sans";letter-spacing:.6px}
+.auth-card h2{font:800 29px/1.2 "Plus Jakarta Sans",Manrope;margin:24px 0 8px;letter-spacing:-1.2px;color:#27232a}
+.auth-card h2 em{font-style:normal;color:#df814c}
+.auth-subtitle{font:400 11px/1.7 "DM Sans";color:#918b91;margin:0 0 24px}
+.auth-form{gap:14px}
+.auth-field{font:700 9px "Plus Jakarta Sans";color:#514b50;gap:8px}
+.auth-field input{height:48px;border:1px solid #eae5e1;border-radius:10px;padding:0 14px;font:12px "DM Sans";transition:.2s}
+.auth-field input:focus{border-color:#e6a06c;box-shadow:0 0 0 4px #f7e9dd}
+.auth-submit{height:49px;border-radius:10px;font:800 10px "Plus Jakarta Sans";letter-spacing:.2px;box-shadow:0 9px 20px #e68a4a35;transition:transform .2s,box-shadow .2s}
+.auth-submit:hover{transform:translateY(-2px);box-shadow:0 13px 24px #e68a4a45}
+.auth-submit span{float:right;font-size:16px;margin-top:-3px}
+.auth-or{display:flex;align-items:center;gap:12px;margin:20px 0 2px;color:#b2aaad;font:700 7px "Plus Jakarta Sans";letter-spacing:1.3px}
+.auth-or:before,.auth-or:after{content:"";height:1px;background:#eee9e6;flex:1}
+.auth-google{height:47px;border-radius:10px;font:700 10px "Plus Jakarta Sans";margin-top:10px}
+.auth-links{margin-top:20px;font:500 9px "DM Sans";color:#918b91}
+.auth-links button{font:800 9px "Plus Jakarta Sans"}
+.auth-message{font:500 10px "DM Sans"}
+.auth-terms{font:400 8px "DM Sans";line-height:1.6}
+@media(max-width:850px){.auth-layout{grid-template-columns:1fr;max-width:560px;gap:22px;min-height:auto}.auth-story{padding:12px 4px 0}.auth-story .auth-brand{padding-bottom:35px}.auth-story>h1{font-size:clamp(42px,10vw,60px);letter-spacing:-2.5px}.story-divider{margin:20px 0}.story-block{margin-bottom:14px}.story-footer{display:none}.auth-card{margin-bottom:12px}}
+@media(max-width:520px){.auth-gate{padding:14px}.auth-layout{gap:18px}.auth-story .auth-brand{padding-bottom:25px}.story-kicker{font-size:7px;letter-spacing:1.2px}.auth-story>h1{font-size:43px;margin:16px 0 11px}.story-lead{font-size:11px}.story-block p{font-size:10px}.story-pill-row span{font-size:6px}.auth-card{padding:23px 19px;border-radius:17px}.auth-card h2{font-size:25px;margin-top:19px}}
