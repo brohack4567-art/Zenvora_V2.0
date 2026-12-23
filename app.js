@@ -349,14 +349,65 @@ const initial = location.hash.replace("#", "") || "home";
 showView(titles[initial] ? initial : "home");
 
 
+
+/* Zenvora UPI QR: dynamic payment intent for the selected membership plan */
+const ZENVORA_UPI_ID = "8058099786@ibl";
+const ZENVORA_UPI_NAME = "Jio Payments Bank";
+function renderZenvoraUpiQr() {
+  const target = document.getElementById("zenvoraUpiQr");
+  if (!target) return;
+  const amount = selectedPaymentPlan ? "&am=" + selectedPaymentPlan.amount.toFixed(2) : "";
+  const note = selectedPaymentPlan ? "&tn=" + encodeURIComponent("Zenvora " + selectedPaymentPlan.plan + " membership") : "&tn=Zenvora membership";
+  const upiLink = "upi://pay?pa=" + encodeURIComponent(ZENVORA_UPI_ID) + "&pn=" + encodeURIComponent("Zenvora") + amount + note + "&cu=INR";
+  target.replaceChildren();
+  if (typeof QRCode === "undefined") {
+    target.textContent = "QR library could not load. Please copy the UPI ID below.";
+    return;
+  }
+  new QRCode(target, { text: upiLink, width: 300, height: 300, colorDark: "#17131d", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+}
+function getUpiQrCanvas() {
+  const holder = document.getElementById("zenvoraUpiQr");
+  if (!holder) return null;
+  const canvas = holder.querySelector("canvas");
+  if (canvas) return canvas;
+  const img = holder.querySelector("img");
+  if (!img || !img.complete) return null;
+  const out = document.createElement("canvas"); out.width = img.naturalWidth; out.height = img.naturalHeight;
+  out.getContext("2d").drawImage(img, 0, 0); return out;
+}
+document.getElementById("downloadUpiQr")?.addEventListener("click", () => {
+  const canvas = getUpiQrCanvas();
+  if (!canvas) { document.getElementById("upiQrStatus").textContent = "QR is still loading. Try again in a moment."; return; }
+  const link = document.createElement("a"); link.download = "Zenvora-UPI-Payment-QR.png"; link.href = canvas.toDataURL("image/png"); link.click();
+});
+document.getElementById("shareUpiQr")?.addEventListener("click", async () => {
+  const canvas = getUpiQrCanvas();
+  if (!canvas) { document.getElementById("upiQrStatus").textContent = "QR is still loading. Try again in a moment."; return; }
+  try {
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    const file = new File([blob], "Zenvora-UPI-Payment-QR.png", {type:"image/png"});
+    if (navigator.canShare?.({files:[file]})) await navigator.share({title:"Zenvora UPI Payment QR",files:[file]});
+    else if (navigator.share) await navigator.share({title:"Zenvora UPI Payment",text:"Pay Zenvora using UPI ID: "+ZENVORA_UPI_ID});
+    else { await navigator.clipboard.writeText(ZENVORA_UPI_ID); document.getElementById("upiQrStatus").textContent = "UPI ID copied: "+ZENVORA_UPI_ID; }
+  } catch(error) { if(error.name!=="AbortError") document.getElementById("upiQrStatus").textContent="Could not share QR. Use Download QR or copy the UPI ID."; }
+});
+document.getElementById("copyUpiId")?.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(ZENVORA_UPI_ID); document.getElementById("upiQrStatus").textContent="UPI ID copied: "+ZENVORA_UPI_ID; }
+  catch { document.getElementById("upiQrStatus").textContent="UPI ID: "+ZENVORA_UPI_ID; }
+});
+
 /* Payment Center: customer submissions and admin-only manual review */
 let selectedPaymentPlan = null;
+renderZenvoraUpiQr();
 document.querySelectorAll(".payment-select").forEach(button => {
   button.addEventListener("click", () => {
     selectedPaymentPlan = { plan: button.dataset.plan, amount: Number(button.dataset.amount) };
     document.getElementById("paymentPlan").value = selectedPaymentPlan.plan;
     document.getElementById("paymentAmount").value = String(selectedPaymentPlan.amount);
     document.getElementById("paymentChoice").textContent = selectedPaymentPlan.plan + " — ₹" + selectedPaymentPlan.amount + " / month";
+    renderZenvoraUpiQr();
+    document.getElementById("upiQrStatus").textContent = "QR ready for ₹" + selectedPaymentPlan.amount + ". Verify the payee name in your UPI app before paying.";
     document.getElementById("paymentStatus").textContent = "Now enter the UTR from your PhonePe receipt.";
     document.getElementById("paymentUtr").focus();
   });
@@ -378,6 +429,7 @@ document.getElementById("paymentForm").addEventListener("submit", async event =>
     document.getElementById("paymentForm").reset();
     selectedPaymentPlan = null;
     document.getElementById("paymentChoice").textContent = "Select a plan above";
+    renderZenvoraUpiQr();
     if (!document.getElementById("paymentAdmin").classList.contains("hidden")) loadPaymentQueue();
   } catch (error) {
     status.textContent = error.message || "Could not submit payment. Please try again.";
