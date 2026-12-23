@@ -102,9 +102,14 @@ module.exports = async function handler(req, res) {
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const providerMessage = data?.error?.message || "Gemini could not complete the request.";
+      const providerMessage = String(data?.error?.message || "Gemini could not complete the request.").slice(0, 500);
+      console.error("Gemini upstream error:", { status: upstream.status, statusText: upstream.statusText, message: providerMessage, model: MODEL });
       const status = upstream.status === 429 ? 429 : (upstream.status === 400 ? 400 : 502);
-      return send(res, status, { error: status === 429 ? "Gemini is busy or the API quota is reached. Please try again shortly." : (status === 400 ? providerMessage : "Gemini service is temporarily unavailable. Check your API key, model and quota in Google AI Studio.") });
+      return send(res, status, {
+        error: "Gemini API error (" + upstream.status + "): " + providerMessage,
+        providerStatus: upstream.status,
+        model: MODEL
+      });
     }
     let reply = typeof data.output_text === "string" ? data.output_text.trim() : "";
     if (!reply && Array.isArray(data.steps)) {
