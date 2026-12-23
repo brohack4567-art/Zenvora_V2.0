@@ -43,6 +43,74 @@ function showView(view) {
   document.getElementById("sidebar").classList.remove("open");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+/* Full learning workspace views */
+const learnerProgress = {};
+function learnerKey(){ return "zenvora-learning-" + (window.ZENVORA_CURRENT_UID || "guest"); }
+function readLearning(){ try{return JSON.parse(localStorage.getItem(learnerKey())||'{"done":[],"saved":[]}')}catch{return {done:[],saved:[]}} }
+function writeLearning(data){localStorage.setItem(learnerKey(),JSON.stringify(data));}
+function safeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function courseDoneCount(course){const p=readLearning();return p.done.filter(x=>x.startsWith(course.id+":")).length;}
+function courseCard(course){const done=courseDoneCount(course),total=course.modules.reduce((n,m)=>n+m[1].length,0);return '<article class="learning-card"><div class="learning-card-top"><span class="learning-icon '+course.color+'">'+course.icon+'</span><span class="learning-chip">'+course.level+'</span></div><div class="eyebrow">'+course.category+' · '+course.duration+'</div><h3>'+course.title+'</h3><p>'+course.description+'</p><div class="learning-progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div><small>'+done+'/'+total+' lessons completed</small><button class="primary-btn" data-course="'+course.id+'">Open course ↗</button></article>';}
+function renderAcademy(){
+ const courses=window.ZENVORA_COURSES||[];
+ const categories=["All","Technology","Creative","Career Skills"];
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">ZENVORA LEARNING LIBRARY</div><h1>Explore the <em>Academy.</em></h1><p class="subheading">Eight guided paths. Practical lessons. Projects you can show.</p></div><span class="learning-chip">8 LEARNING PATHS</span></div><div class="learning-toolbar">'+categories.map(c=>'<button class="filter-chip" data-category="'+c+'">'+c+'</button>').join("")+'</div><div class="learning-grid" id="courseGrid">'+courses.map(courseCard).join("")+'</div><section class="panel resource-panel"><div class="eyebrow">KEEP LEARNING</div><h3>Trusted learning resources</h3><div class="resource-grid">'+window.ZENVORA_RESOURCES.map(r=>'<a class="resource-link" href="'+r[2]+'" target="_blank" rel="noopener"><b>'+r[0]+' ↗</b><small>'+r[1]+'</small></a>').join("")+'</div></section><footer>© 2026 ZENVORA V 2.0 <span>Learn by doing.</span></footer>';
+ genericView.querySelectorAll("[data-course]").forEach(b=>b.addEventListener("click",()=>openCourse(b.dataset.course)));
+ genericView.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{genericView.querySelectorAll("[data-category]").forEach(x=>x.classList.toggle("selected",x===b));document.getElementById("courseGrid").innerHTML=courses.filter(c=>b.dataset.category==="All"||c.category===b.dataset.category).map(courseCard).join("");document.querySelectorAll("#courseGrid [data-course]").forEach(x=>x.addEventListener("click",()=>openCourse(x.dataset.course)));}));
+ genericView.querySelector('[data-category="All"]').classList.add("selected");
+}
+function openCourse(id){
+ const c=window.ZENVORA_COURSES.find(x=>x.id===id);if(!c)return;
+ const p=readLearning(),total=c.modules.reduce((n,m)=>n+m[1].length,0),done=courseDoneCount(c);
+ genericView.innerHTML='<button class="back-link" id="backAcademy">← All courses</button><div class="welcome-row"><div><div class="eyebrow">'+c.category+' · '+c.level+' · '+c.duration+'</div><h1>'+c.title+'</h1><p class="subheading">'+c.description+'</p></div><span class="learning-icon '+c.color+'">'+c.icon+'</span></div><section class="panel course-overview"><div class="eyebrow">CAPSTONE PROJECT</div><h3>'+c.project+'</h3><div class="learning-progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div><small>'+done+' of '+total+' lessons complete</small></section><div class="module-list">'+c.modules.map((m,i)=>'<section class="panel module-card"><div class="module-head"><span class="module-number">0'+(i+1)+'</span><div><div class="eyebrow">MODULE '+(i+1)+'</div><h3>'+m[0]+'</h3></div></div>'+m[1].map((lesson,j)=>{const key=c.id+':'+i+':'+j,checked=p.done.includes(key);return '<div class="lesson-row"><span class="lesson-state">'+(checked?'✓':'○')+'</span><div><b>'+lesson+'</b><small>Lesson '+(j+1)+' · 10–20 min</small></div><button class="outline-btn" data-lesson="'+i+':'+j+'">'+(checked?'Review lesson':'Study lesson')+' ↗</button></div>';}).join("")+'</section>').join("")+'</div>';
+ document.getElementById("backAcademy").onclick=renderAcademy;
+ genericView.querySelectorAll("[data-lesson]").forEach(b=>b.onclick=()=>openLesson(c,iParse(b.dataset.lesson),b));
+}
+function iParse(v){return v.split(":").map(Number);}
+function openLesson(c,ij,button){
+ const [mi,li]=ij,lesson=c.modules[mi][1][li],key=c.id+":"+mi+":"+li,p=readLearning(),done=p.done.includes(key);
+ const text=window.ZENVORA_LESSON_TEXT[lesson]||("In this lesson, focus on "+lesson.toLowerCase()+". Write down the key ideas, try a small example, and explain what you learned in your own words.");
+ const previous='<button class="back-link" id="backCourse">← Back to '+safeText(c.title)+'</button>';
+ genericView.innerHTML=previous+'<div class="welcome-row"><div><div class="eyebrow">MODULE '+(mi+1)+' · LESSON '+(li+1)+'</div><h1>'+safeText(lesson)+'</h1><p class="subheading">'+safeText(c.title)+'</p></div></div><article class="panel lesson-content"><div class="eyebrow">LEARN THE CONCEPT</div><p>'+safeText(text)+'</p><div class="lesson-callout"><b>Put it into practice</b><p>Write a short explanation in your own words, then complete one small example or experiment related to this topic.</p></div><div class="lesson-actions"><button class="primary-btn" id="completeLesson">'+(done?'Completed ✓':'Mark lesson complete ✓')+'</button><a class="outline-btn" href="https://www.youtube.com/results?search_query='+encodeURIComponent(c.title+" "+lesson+" beginner tutorial")+'" target="_blank" rel="noopener">Find video lessons ↗</a></div></article>';
+ document.getElementById("backCourse").onclick=()=>openCourse(c.id);
+ document.getElementById("completeLesson").onclick=()=>{const state=readLearning();if(!state.done.includes(key))state.done.push(key);writeLearning(state);openCourse(c.id);};
+}
+function renderLabs(){
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">BUILD · TEST · SHARE</div><h1>Welcome to <em>Labs.</em></h1><p class="subheading">Turn your learning into practical work and a portfolio of proof.</p></div></div><div class="learning-grid">'+window.ZENVORA_LABS.map((x,i)=>'<article class="learning-card"><div class="eyebrow">'+x[1]+' · '+x[3]+'</div><h3>'+x[0]+'</h3><p>'+x[2]+'</p><div class="lesson-callout"><b>Suggested deliverable</b><p>Save screenshots, source files or a short demo and write what you learned.</p></div><a class="outline-btn" href="#academy" data-view="academy">Find a related course ↗</a></article>').join("")+'</div><section class="panel resource-panel"><h3>Project workflow</h3><div class="step-grid"><div><b>01 · Define</b><p>Write the problem and who it helps.</p></div><div><b>02 · Build</b><p>Make the smallest useful version.</p></div><div><b>03 · Test</b><p>Try it, collect feedback and fix issues.</p></div><div><b>04 · Showcase</b><p>Document the result in your portfolio.</p></div></div></section>';
+}
+function renderPlay(){
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">PRACTICE MAKES PROGRESS</div><h1>Play. Practice. <em>Progress.</em></h1><p class="subheading">Complete challenges and earn XP in your personal learning tracker.</p></div></div><div class="learning-grid">'+window.ZENVORA_CHALLENGES.map((x,i)=>'<article class="learning-card"><div class="eyebrow">'+x[2]+' CHALLENGE</div><h3>'+x[0]+'</h3><p>'+x[1]+'</p><div class="challenge-foot"><b>+'+x[3]+' XP</b><button class="outline-btn" data-challenge="'+i+'">Mark complete</button></div></article>').join("")+'</div><section class="panel resource-panel"><div class="eyebrow">YOUR XP</div><h2>'+readLearning().done.length*20+' XP</h2><p>Lesson completions are worth 20 XP each. Challenge rewards are tracked locally in this browser.</p></section>';
+ genericView.querySelectorAll("[data-challenge]").forEach(b=>b.onclick=()=>{const p=readLearning();p.saved=p.saved||[];const k="challenge:"+b.dataset.challenge;if(!p.saved.includes(k))p.saved.push(k);writeLearning(p);b.textContent="Completed ✓";b.disabled=true;});
+}
+function renderConnect(){
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">LEARN BETTER TOGETHER</div><h1>Make meaningful <em>connections.</em></h1><p class="subheading">A thoughtful community starts with sharing work, asking good questions and helping others.</p></div></div><div class="learning-grid"><article class="learning-card"><span class="learning-icon blue">◎</span><h3>Share your progress</h3><p>Post a project summary, what you tried, what failed and what you learned. Avoid sharing private information.</p></article><article class="learning-card"><span class="learning-icon purple">?</span><h3>Ask useful questions</h3><p>Include context, what you expected, what happened and the steps you already tried.</p></article><article class="learning-card"><span class="learning-icon green">✦</span><h3>Give constructive feedback</h3><p>Be specific, respectful and practical. Suggest one improvement at a time.</p></article></div><section class="panel resource-panel"><div class="eyebrow">COMMUNITY SPACE</div><h3>Community features are being prepared</h3><p>Member profiles and moderation need a real community backend before public posting is enabled. For now, use Zeno AI and Labs to prepare your work.</p><a class="primary-btn" href="#labs" data-view="labs">Explore project labs ↗</a></section>';
+}
+function renderProfile(){
+ const p=readLearning(),done=p.done||[],completedCourses=(window.ZENVORA_COURSES||[]).filter(c=>c.modules.every((m,i)=>m[1].every((_,j)=>done.includes(c.id+":"+i+":"+j)))).length;
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">YOUR PERSONAL WORKSPACE</div><h1>My <em>Profile.</em></h1><p class="subheading">A snapshot of the skills you are building.</p></div></div><div class="stats-grid"><article class="stat-card"><strong>'+done.length+'</strong><p>Lessons completed</p></article><article class="stat-card"><strong>'+completedCourses+'</strong><p>Courses completed</p></article><article class="stat-card"><strong>'+(done.length*20)+'</strong><p>Learning XP</p></article><article class="stat-card"><strong>'+(p.saved||[]).filter(x=>x.startsWith("challenge:")).length+'</strong><p>Challenges completed</p></article></div><section class="panel resource-panel"><h3>Learning paths</h3>'+window.ZENVORA_COURSES.map(c=>'<div class="profile-course"><b>'+c.title+'</b><span>'+courseDoneCount(c)+' / '+c.modules.reduce((n,m)=>n+m[1].length,0)+' lessons</span></div>').join("")+'</section><section class="panel resource-panel"><h3>Learning tip</h3><p>Choose one course, study in short focused sessions and finish its project. Consistency matters more than rushing through every track.</p></section>';
+}
+function renderSaved(){
+ const p=readLearning(),saved=p.saved||[];
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">YOUR PERSONAL COLLECTION</div><h1>Saved <em>items.</em></h1><p class="subheading">Keep useful courses and learning ideas close.</p></div></div><div class="learning-grid">'+window.ZENVORA_COURSES.filter(c=>saved.includes("course:"+c.id)).map(courseCard).join("")+'</div><section class="panel resource-panel"><h3>Save a course</h3><p>Open Academy and add courses to your personal saved list.</p><a class="primary-btn" href="#academy" data-view="academy">Browse Academy ↗</a></section>';
+}
+function renderGeneric(view){
+ if(view==="academy")return renderAcademy();if(view==="labs")return renderLabs();if(view==="play")return renderPlay();if(view==="connect")return renderConnect();if(view==="profile")return renderProfile();if(view==="saved")return renderSaved();
+ if(view==="plans"){genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">MEMBERSHIP</div><h1>Choose your <em>plan.</em></h1><p class="subheading">Select the learning membership that fits your goals.</p></div></div><div class="learning-grid"><article class="learning-card"><div class="eyebrow">GET STARTED</div><h3>Basic</h3><h2>₹49 <small>/ month</small></h2><p>For learners beginning their journey.</p><ul><li>Access to starter courses</li><li>Learning progress tracker</li><li>Zeno AI access subject to usage limits</li></ul><a class="primary-btn" href="#payments" data-view="payments">Choose Basic ↗</a></article><article class="learning-card featured"><div class="eyebrow">MOST POPULAR</div><h3>Pro</h3><h2>₹149 <small>/ month</small></h2><p>For regular learners and creators.</p><ul><li>All learning paths</li><li>Project labs and challenges</li><li>Expanded AI usage</li></ul><a class="primary-btn" href="#payments" data-view="payments">Choose Pro ↗</a></article><article class="learning-card"><div class="eyebrow">FULL EXPERIENCE</div><h3>Premium</h3><h2>₹299 <small>/ month</small></h2><p>For ambitious learners building consistently.</p><ul><li>All Pro features</li><li>Priority learning resources</li><li>Advanced project pathways</li></ul><a class="primary-btn" href="#payments" data-view="payments">Choose Premium ↗</a></article></div>';return;}
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">ZENVORA ECOSYSTEM</div><h1>'+safeText(titles[view]?.[0]||"Workspace")+'</h1><p class="subheading">'+safeText(titles[view]?.[1]||"Your learning space.")+'</p></div></div>';
+}
+const originalShowView = showView;
+showView = function(view){
+ const item=titles[view]||titles.home,isHome=view==="home",isAI=view==="ai",isPayments=view==="payments";
+ homeView.classList.toggle("hidden",!isHome);aiView.classList.toggle("hidden",!isAI);paymentsView.classList.toggle("hidden",!isPayments);genericView.classList.toggle("hidden",isHome||isAI||isPayments);
+ crumbName.textContent=item[0];
+ if(!isHome&&!isAI&&!isPayments)renderGeneric(view);
+ navLinks.forEach(link=>link.classList.toggle("active",link.dataset.view===view));
+ const active=isAI?aiView:(isHome?homeView:(isPayments?paymentsView:genericView));active.classList.remove("view-enter");void active.offsetWidth;active.classList.add("view-enter");
+ if(isPayments&&window.ZENVORA_CURRENT_UID===window.ZENVORA_IS_ADMIN_UID)loadPaymentQueue();
+ document.getElementById("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
+};
+
 navLinks.forEach(link => link.addEventListener("click", event => {
   event.preventDefault();
   const view = link.dataset.view;
