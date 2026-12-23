@@ -335,7 +335,7 @@ async function sendToZeno(message) {
   }
 }
 
-// Zeno video upload, private Storage handoff and AI-scored review.
+// Zeno privacy-first video analysis: no cloud storage; process an inline sample.
 const videoForm = document.getElementById("videoAnalysisForm");
 const videoFileInput = document.getElementById("videoAnalysisFile");
 const videoPreview = document.getElementById("videoAnalysisPreview");
@@ -344,14 +344,15 @@ const videoFileName = document.getElementById("videoFileName");
 const videoStatus = document.getElementById("videoAnalysisStatus");
 const videoResult = document.getElementById("videoAnalysisResult");
 let videoPreviewUrl = null;
+const MAX_VIDEO_BYTES = 3 * 1024 * 1024;
 videoFileInput?.addEventListener("change", () => {
   const file = videoFileInput.files?.[0];
   videoResult.classList.add("hidden");
   if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
   videoPreviewUrl = null;
   if (!file) { videoPreviewWrap.classList.add("hidden"); return; }
-  if (file.size > 15 * 1024 * 1024) {
-    videoStatus.textContent = "This file is larger than 15 MB. Choose a smaller video.";
+  if (file.size > MAX_VIDEO_BYTES) {
+    videoStatus.textContent = "For free direct processing, choose a video up to 3 MB. Trim or compress your clip and try again.";
     videoFileInput.value = "";
     videoPreviewWrap.classList.add("hidden");
     return;
@@ -364,41 +365,45 @@ videoFileInput?.addEventListener("change", () => {
   }
   videoPreviewUrl = URL.createObjectURL(file);
   videoPreview.src = videoPreviewUrl;
-  videoFileName.textContent = file.name + " · " + (file.size / 1024 / 1024).toFixed(1) + " MB";
+  videoFileName.textContent = file.name + " · " + (file.size / 1024 / 1024).toFixed(2) + " MB";
   videoPreviewWrap.classList.remove("hidden");
-  videoStatus.textContent = "Preview ready. Choose Analyze my video when you're ready.";
+  videoStatus.textContent = "Preview ready. Your video stays temporary and is not saved in Zenvora storage.";
 });
 videoForm?.addEventListener("submit", async event => {
   event.preventDefault();
   const file = videoFileInput.files?.[0];
   if (!file) { videoStatus.textContent = "Choose a video sample first."; return; }
+  if (file.size > MAX_VIDEO_BYTES) { videoStatus.textContent = "Video must be 3 MB or smaller."; return; }
   const btn = document.getElementById("analyzeVideoBtn");
-  const store = window.ZENVORA_VIDEO_STORE;
-  if (!store) { videoStatus.textContent = "Video upload is not ready. Refresh after Storage is configured."; return; }
   btn.disabled = true;
-  btn.textContent = "Uploading & analyzing…";
-  videoStatus.textContent = "Uploading your video securely…";
+  btn.textContent = "Analyzing…";
+  videoStatus.textContent = "Preparing your video for secure, temporary analysis…";
   videoResult.classList.add("hidden");
   try {
     const idToken = await window.ZENVORA_GET_ID_TOKEN?.();
     if (!idToken) throw new Error("Your sign-in session expired. Please sign in again.");
-    const uploaded = await store.upload(file);
-    videoStatus.textContent = "Upload complete. Zeno is reviewing the video and preparing your score…";
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Could not read this video file."));
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.readAsDataURL(file);
+    });
+    videoStatus.textContent = "Sending the sample directly to Zeno. No Storage bucket is used…";
     const response = await fetch((window.ZENVORA_API_BASE || "") + "/api/analyze-video", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
       body: JSON.stringify({
-        videoUrl: uploaded.url,
-        mimeType: uploaded.type,
+        videoBase64: base64,
+        mimeType: file.type,
         category: document.getElementById("videoAnalysisType").value,
         brief: document.getElementById("videoAnalysisBrief").value.trim()
       })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Zeno could not analyze this video. Please try again.");
-    videoResult.innerHTML = '<div class="analysis-result-head"><div><div class="eyebrow">ZENO REVIEW REPORT</div><h3>Your video analysis</h3></div><div class="analysis-score"><strong>'+safeText(data.score ?? "—")+'</strong><small>/ 100</small></div></div><div class="analysis-report">'+(data.reportHtml || '<p>'+safeText(data.report || "Analysis completed.")+'</p>')+'</div>';
+    videoResult.innerHTML = '<div class="analysis-result-head"><div><div class="eyebrow">ZENO REVIEW REPORT</div><h3>Your video analysis</h3></div><div class="analysis-score"><strong>'+safeText(data.score ?? "—")+'</strong><small>/ 100</small></div></div><div class="analysis-report"><pre>'+safeText(data.report || "Analysis completed.")+'</pre></div>';
     videoResult.classList.remove("hidden");
-    videoStatus.textContent = "Analysis complete. Review your score and improvement points below.";
+    videoStatus.textContent = "Analysis complete. Your temporary video was processed; review your score below.";
     videoResult.scrollIntoView({behavior:"smooth",block:"start"});
   } catch (error) {
     videoStatus.textContent = error.message || "Video analysis failed. Please try again.";
