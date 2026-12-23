@@ -84,7 +84,7 @@ const message = document.getElementById("authMessage");
 const switchButton = document.getElementById("authSwitch");
 const switchText = document.getElementById("authSwitchText");
 const forgot = document.getElementById("forgotPassword");
-let mode = "login";
+let mode = "signup";
 
 async function initializeUserWorkspace(user) {
   const userRef = doc(db, "users", user.uid);
@@ -151,6 +151,7 @@ function setMode(next) {
   forgot.classList.toggle("hidden", signup);
   showMessage("");
 }
+setMode("signup");
 switchButton.addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
 form.addEventListener("submit", async event => {
   event.preventDefault();
