@@ -155,3 +155,18 @@
 }
 .page.view-enter,.ai-shell.view-enter{animation:desktopPageIn .48s cubic-bezier(.2,.8,.2,1) both}
 @media(prefers-reduced-motion:reduce){.sidebar,.sidebar *,.page.view-enter,.ai-shell.view-enter{animation:none!important;transition:none!important}}
+
+
+/* Signup / login mode-change animation */
+@keyframes authModeCardIn{from{opacity:.72;transform:translate3d(0,14px,0) scale(.985);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes authFieldIn{from{opacity:0;transform:translate3d(0,9px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+.auth-card.auth-mode-changing{animation:authModeCardIn .48s cubic-bezier(.2,.8,.2,1) both}
+.auth-card.auth-mode-changing #authTitle,.auth-card.auth-mode-changing .auth-subtitle{animation:authFieldIn .42s .05s both}
+.auth-card.auth-mode-changing .auth-field{animation:authFieldIn .4s both}
+.auth-card.auth-mode-changing .auth-field:nth-child(1){animation-delay:.09s}
+.auth-card.auth-mode-changing .auth-field:nth-child(2){animation-delay:.15s}
+.auth-card.auth-mode-changing .auth-field:nth-child(3){animation-delay:.21s}
+.auth-card.auth-mode-changing .auth-submit{animation:authFieldIn .42s .27s both}
+.auth-card.auth-mode-changing .auth-or,.auth-card.auth-mode-changing .auth-google,.auth-card.auth-mode-changing .auth-links,.auth-card.auth-mode-changing .auth-terms{animation:authFieldIn .42s .32s both}
+.auth-card .auth-field.hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){.auth-card.auth-mode-changing,.auth-card.auth-mode-changing *{animation:none!important;filter:none!important}}
