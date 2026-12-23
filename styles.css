@@ -170,3 +170,25 @@
 .auth-card.auth-mode-changing .auth-or,.auth-card.auth-mode-changing .auth-google,.auth-card.auth-mode-changing .auth-links,.auth-card.auth-mode-changing .auth-terms{animation:authFieldIn .42s .32s both}
 .auth-card .auth-field.hidden{display:none!important}
 @media(prefers-reduced-motion:reduce){.auth-card.auth-mode-changing,.auth-card.auth-mode-changing *{animation:none!important;filter:none!important}}
+
+
+/* Payment Center and manual verification */
+.payment-form-panel{margin-top:22px;padding:24px;max-width:760px}
+.payment-form-panel h3{margin:8px 0 18px}
+.payment-form{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.payment-form label{display:grid;gap:7px;color:#68616a;font-size:10px;font-weight:700}
+.payment-form input{min-width:0;height:43px;border:1px solid #eae5e1;border-radius:9px;padding:0 12px;background:#fff;font:12px "DM Sans";color:#39343a}
+.payment-form input:focus{outline:0;border-color:#e6a06c;box-shadow:0 0 0 3px #f7e9dd}
+.payment-form button{align-self:end;min-height:43px}
+.payment-form #paymentStatus{grid-column:1/-1;margin:0;color:#8b684f;font-size:11px}
+.payment-select{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px;min-height:39px}
+.payment-admin-panel{margin-top:22px;padding:22px}
+.payment-request{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #f0ece9}
+.payment-request b{font:700 12px Manrope;color:#332d33}
+.payment-request p{font:10px/1.6 "DM Sans";color:#817981;margin:6px 0 0;overflow-wrap:anywhere}
+.payment-actions{display:flex;gap:7px;flex:none}
+.payment-actions button{border:1px solid #eadfd7;border-radius:8px;padding:8px 11px;background:#fff8f2;color:#a65f36;font:700 10px "DM Sans";cursor:pointer}
+.payment-actions button:last-child{background:#fff;color:#9a5555}
+.plan-price{font:800 27px Manrope;color:#2d2930;margin:12px 0}
+.plan-price small{font-size:10px;color:#999;font-weight:500}
+@media(max-width:600px){.payment-form{grid-template-columns:1fr}.payment-request{align-items:flex-start;flex-direction:column}.payment-actions{width:100%}.payment-actions button{flex:1}.payment-form-panel,.payment-admin-panel{padding:17px}}
