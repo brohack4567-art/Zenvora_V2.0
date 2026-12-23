@@ -82,13 +82,14 @@ module.exports = async function handler(req, res) {
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const previousInteractionId = typeof body.previousInteractionId === "string" ? body.previousInteractionId.trim() : "";
+  const memory = typeof body.memory === "string" ? body.memory.trim().slice(0, 6000) : "";
   if (!message) return send(res, 400, { error: "Please enter a message." });
   if (message.length > 8000) return send(res, 413, { error: "Message is too long. Keep it under 8,000 characters." });
   if (previousInteractionId && !/^[A-Za-z0-9_-]{8,200}$/.test(previousInteractionId)) {
     return send(res, 400, { error: "Invalid conversation reference. Start a new chat." });
   }
 
-  const input = previousInteractionId ? message : SYSTEM_GUIDE + "\n\nLearner message: " + message;
+  const context = memory ? "\n\nLearner profile context:\n" + memory : "";\n  const input = (previousInteractionId ? "" : SYSTEM_GUIDE + "\n\n") + context + "\n\nLearner message: " + message;
   const payload = { model: MODEL, input };
   if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
 
