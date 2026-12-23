@@ -31,10 +31,10 @@ window.ZENVORA_PAYMENT_STORE = {
     const cleanUtr = String(utr || "").trim();
     const cleanPhone = String(phone || "").replace(/\D/g, "");
     if (!/^[0-9]{10}$/.test(cleanPhone)) throw new Error("Enter a valid 10-digit mobile number.");
-    if (cleanUtr.length < 8) throw new Error("Enter a valid UTR / transaction reference.");
+    if (cleanUtr && (cleanUtr.length < 8 || cleanUtr.length > 40)) throw new Error("If provided, the UTR must be 8–40 characters.");
     return addDoc(collection(db, "paymentRequests"), {
       uid: user.uid, email: user.email || "", plan: String(plan), amount: Number(amount),
-      utr: cleanUtr, phone: cleanPhone, note: String(note || "").slice(0, 160), status: "pending",
+      utr: cleanUtr, phone: cleanPhone, upiId: "8058099786@ibl", paymentMethod: "upi_intent", note: String(note || "").slice(0, 160), status: "pending",
       submittedAt: serverTimestamp()
     });
   },
