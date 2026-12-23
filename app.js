@@ -2,6 +2,7 @@ const navLinks = document.querySelectorAll("[data-view]");
 const homeView = document.getElementById("homeView");
 const genericView = document.getElementById("genericView");
 const aiView = document.getElementById("aiView");
+const paymentsView = document.getElementById("paymentsView");
 const crumbName = document.getElementById("crumbName");
 const titles = {
   home:["Overview","Your learning space","Make your next move count.","⌂"],
@@ -11,6 +12,7 @@ const titles = {
   play:["Zenvora Play","Challenges, XP and achievements","Make progress feel like play.","✧"],
   connect:["Connect","Community and collaboration","Better things happen together.","◎"],
   plans:["Plans","Choose the Zenvora plan that fits your learning journey","Simple plans for your next step.","◇"],
+  payments:["Payment Center","Manage plan payments and verification","Submit your payment reference for review.","₹"],
   profile:["My Profile","Your skills, work and milestones","Your growth, all in one place.","♙"],
   saved:["Saved items","Your personal collection","Keep the good ideas close.","♡"]
 };
@@ -19,8 +21,9 @@ function showView(view) {
   const isHome = view === "home";
   const isAI = view === "ai";
   homeView.classList.toggle("hidden", !isHome);
-  genericView.classList.toggle("hidden", isHome || isAI);
+  genericView.classList.toggle("hidden", isHome || isAI || view === "payments");
   aiView.classList.toggle("hidden", !isAI);
+  paymentsView.classList.toggle("hidden", view !== "payments");
   crumbName.textContent = item[0];
   document.getElementById("genericTitle").textContent = item[0];
   document.getElementById("genericSub").textContent = item[1];
@@ -32,7 +35,7 @@ function showView(view) {
     document.getElementById("genericCards").innerHTML = '<article class="panel"><span class="stat-icon orange">✧</span><h3>Discover</h3><p>Explore curated opportunities and learning paths.</p></article><article class="panel"><span class="stat-icon purple">⌘</span><h3>Create</h3><p>Practice your skills through hands-on experiences.</p></article><article class="panel"><span class="stat-icon green">↗</span><h3>Grow</h3><p>Track progress and celebrate every milestone.</p></article>';
   }
   navLinks.forEach(link => link.classList.toggle("active", link.dataset.view === view));
-  const activeView = isAI ? aiView : (isHome ? homeView : genericView);
+  const activeView = isAI ? aiView : (isHome ? homeView : (view === "payments" ? paymentsView : genericView));
   activeView.classList.remove("view-enter");
   void activeView.offsetWidth;
   activeView.classList.add("view-enter");
@@ -267,3 +270,91 @@ chatInput.addEventListener("keydown", event => {
 });
 const initial = location.hash.replace("#", "") || "home";
 showView(titles[initial] ? initial : "home");
+
+
+/* Payment Center: customer submissions and admin-only manual review */
+let selectedPaymentPlan = null;
+document.querySelectorAll(".payment-select").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedPaymentPlan = { plan: button.dataset.plan, amount: Number(button.dataset.amount) };
+    document.getElementById("paymentPlan").value = selectedPaymentPlan.plan;
+    document.getElementById("paymentAmount").value = String(selectedPaymentPlan.amount);
+    document.getElementById("paymentChoice").textContent = selectedPaymentPlan.plan + " — ₹" + selectedPaymentPlan.amount + " / month";
+    document.getElementById("paymentStatus").textContent = "Now enter the UTR from your PhonePe receipt.";
+    document.getElementById("paymentUtr").focus();
+  });
+});
+document.getElementById("paymentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = document.getElementById("paymentStatus");
+  if (!selectedPaymentPlan) { status.textContent = "Choose a plan first."; return; }
+  const submit = event.currentTarget.querySelector("button[type=submit]");
+  submit.disabled = true;
+  status.textContent = "Submitting securely…";
+  try {
+    await window.ZENVORA_PAYMENT_STORE.submit(
+      selectedPaymentPlan.plan, selectedPaymentPlan.amount,
+      document.getElementById("paymentUtr").value,
+      document.getElementById("paymentNote").value
+    );
+    status.textContent = "Submitted. Your payment is pending admin verification; your plan is not active yet.";
+    document.getElementById("paymentForm").reset();
+    selectedPaymentPlan = null;
+    document.getElementById("paymentChoice").textContent = "Select a plan above";
+    if (!document.getElementById("paymentAdmin").classList.contains("hidden")) loadPaymentQueue();
+  } catch (error) {
+    status.textContent = error.message || "Could not submit payment. Please try again.";
+  } finally { submit.disabled = false; }
+});
+function makeQueueText(value) {
+  const el = document.createElement("span");
+  el.textContent = String(value ?? "—");
+  return el;
+}
+async function loadPaymentQueue() {
+  const queue = document.getElementById("paymentQueue");
+  queue.replaceChildren(makeQueueText("Loading…"));
+  try {
+    const requests = await window.ZENVORA_PAYMENT_STORE.list();
+    queue.replaceChildren();
+    if (!requests.length) { queue.append(makeQueueText("No payment requests yet.")); return; }
+    requests.forEach(request => {
+      const card = document.createElement("article");
+      card.className = "payment-request";
+      const details = document.createElement("div");
+      const heading = document.createElement("b");
+      heading.textContent = request.plan + " · ₹" + request.amount + " · " + request.status;
+      const info = document.createElement("p");
+      info.textContent = (request.email || request.uid) + " | UTR: " + request.utr + (request.note ? " | " + request.note : "");
+      details.append(heading, info);
+      card.append(details);
+      if (request.status === "pending") {
+        const actions = document.createElement("div");
+        actions.className = "payment-actions";
+        const approve = document.createElement("button");
+        approve.type = "button"; approve.textContent = "Approve";
+        approve.addEventListener("click", () => decidePayment(request, true));
+        const reject = document.createElement("button");
+        reject.type = "button"; reject.textContent = "Reject";
+        reject.addEventListener("click", () => decidePayment(request, false));
+        actions.append(approve, reject); card.append(actions);
+      }
+      queue.append(card);
+    });
+  } catch (error) { queue.replaceChildren(makeQueueText(error.message || "Could not load payment queue.")); }
+}
+async function decidePayment(request, approved) {
+  if (!confirm((approved ? "Approve" : "Reject") + " this payment? Verify the UTR in PhonePe first.")) return;
+  try {
+    await window.ZENVORA_PAYMENT_STORE.decide(request, approved);
+    await loadPaymentQueue();
+  } catch (error) { alert(error.message || "Could not update payment."); }
+}
+document.getElementById("refreshPayments").addEventListener("click", loadPaymentQueue);
+window.addEventListener("zenvora-user-ready", event => {
+  const isAdmin = Boolean(event.detail && event.detail.isAdmin);
+  document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);
+  const adminLink = document.querySelector('[data-view="payments"]');
+  if (adminLink) adminLink.querySelector(".nav-icon").textContent = isAdmin ? "₹" : "₹";
+  if (isAdmin && !paymentsView.classList.contains("hidden")) loadPaymentQueue();
+});
