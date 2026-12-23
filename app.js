@@ -35,7 +35,15 @@ navLinks.forEach(link => link.addEventListener("click", event => {
   history.replaceState(null, "", "#" + view);
   showView(view);
 }));
-document.getElementById("menuBtn").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+const menuBtn = document.getElementById("menuBtn");
+const sidebar = document.getElementById("sidebar");
+menuBtn.setAttribute("aria-expanded", "false");
+menuBtn.addEventListener("click", () => {
+  const open = sidebar.classList.toggle("open");
+  menuBtn.setAttribute("aria-expanded", String(open));
+  menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+});
+
 document.getElementById("videoDetails").addEventListener("click", () => showView("academy"));
 document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
