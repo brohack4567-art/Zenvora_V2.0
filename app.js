@@ -335,7 +335,7 @@ async function sendToZeno(message) {
   }
 }
 
-// Zeno privacy-first video analysis: no cloud storage; process an inline sample.
+// Zeno large-video upload: browser sends video directly to Upstash Blob.
 const videoForm = document.getElementById("videoAnalysisForm");
 const videoFileInput = document.getElementById("videoAnalysisFile");
 const videoPreview = document.getElementById("videoAnalysisPreview");
@@ -343,16 +343,29 @@ const videoPreviewWrap = document.getElementById("videoPreviewWrap");
 const videoFileName = document.getElementById("videoFileName");
 const videoStatus = document.getElementById("videoAnalysisStatus");
 const videoResult = document.getElementById("videoAnalysisResult");
+const videoProgress = document.getElementById("videoUploadProgress");
+const videoProgressLabel = document.getElementById("videoUploadProgressLabel");
+const videoPauseBtn = document.getElementById("videoPauseBtn");
+const videoResumeBtn = document.getElementById("videoResumeBtn");
+const videoCancelBtn = document.getElementById("videoCancelBtn");
+const videoDeleteBtn = document.getElementById("videoDeleteBtn");
+const MAX_VIDEO_BYTES = 1_000_000_000;
 let videoPreviewUrl = null;
-const MAX_VIDEO_BYTES = 3 * 1024 * 1024;
+let videoUploadTask = null;
+let uploadedVideoPath = null;
+let uploadedVideoUrl = null;
+
 videoFileInput?.addEventListener("change", () => {
   const file = videoFileInput.files?.[0];
   videoResult.classList.add("hidden");
   if (videoPreviewUrl) URL.revokeObjectURL(videoPreviewUrl);
   videoPreviewUrl = null;
+  uploadedVideoPath = null;
+  uploadedVideoUrl = null;
+  videoDeleteBtn?.classList.add("hidden");
   if (!file) { videoPreviewWrap.classList.add("hidden"); return; }
   if (file.size > MAX_VIDEO_BYTES) {
-    videoStatus.textContent = "For free direct processing, choose a video up to 3 MB. Trim or compress your clip and try again.";
+    videoStatus.textContent = "Video is larger than the 1 GB limit.";
     videoFileInput.value = "";
     videoPreviewWrap.classList.add("hidden");
     return;
@@ -365,51 +378,88 @@ videoFileInput?.addEventListener("change", () => {
   }
   videoPreviewUrl = URL.createObjectURL(file);
   videoPreview.src = videoPreviewUrl;
-  videoFileName.textContent = file.name + " · " + (file.size / 1024 / 1024).toFixed(2) + " MB";
+  videoFileName.textContent = file.name + " · " + (file.size / 1024 / 1024).toFixed(1) + " MB";
   videoPreviewWrap.classList.remove("hidden");
-  videoStatus.textContent = "Preview ready. Your video stays temporary and is not saved in Zenvora storage.";
+  videoStatus.textContent = "Ready. Upload goes directly from your browser to Upstash Blob; Vercel does not receive the video bytes.";
 });
+
+function renderVideoUploadState(snapshot) {
+  if (!snapshot) return;
+  const percent = Math.max(0, Math.min(100, Number(snapshot.percent || 0)));
+  if (videoProgress) videoProgress.value = percent;
+  if (videoProgressLabel) videoProgressLabel.textContent = snapshot.status === "finishing" ? "Finalizing upload…" : percent.toFixed(0) + "% uploaded";
+  videoPauseBtn?.classList.toggle("hidden", !snapshot.canPause || snapshot.status !== "uploading");
+  videoResumeBtn?.classList.toggle("hidden", snapshot.status !== "paused");
+  videoCancelBtn?.classList.toggle("hidden", !snapshot.pending);
+  if (snapshot.stalled) videoStatus.textContent = "Connection is slow. Zeno is retrying the unfinished upload parts…";
+  else if (snapshot.status === "uploading") videoStatus.textContent = "Uploading securely to Upstash Blob…";
+  else if (snapshot.status === "finishing") videoStatus.textContent = "Upload received. Finalizing…";
+}
+videoPauseBtn?.addEventListener("click", () => videoUploadTask?.pause());
+videoResumeBtn?.addEventListener("click", () => videoUploadTask?.resume());
+videoCancelBtn?.addEventListener("click", () => videoUploadTask?.cancel());
+
+videoDeleteBtn?.addEventListener("click", async () => {
+  if (!uploadedVideoPath) return;
+  videoDeleteBtn.disabled = true;
+  try {
+    const idToken = await window.ZENVORA_GET_ID_TOKEN?.();
+    const response = await fetch((window.ZENVORA_API_BASE || "") + "/api/video-delete", {
+      method: "POST",
+      headers: {"Content-Type":"application/json","Authorization":"Bearer "+idToken},
+      body: JSON.stringify({path:uploadedVideoPath})
+    });
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.error || "Could not delete the uploaded video.");
+    uploadedVideoPath = null;
+    uploadedVideoUrl = null;
+    videoDeleteBtn.classList.add("hidden");
+    videoStatus.textContent = "Your uploaded video has been deleted from Upstash Blob.";
+  } catch (error) {
+    videoStatus.textContent = error.message || "Delete failed. Try again.";
+  } finally { videoDeleteBtn.disabled = false; }
+});
+
 videoForm?.addEventListener("submit", async event => {
   event.preventDefault();
   const file = videoFileInput.files?.[0];
-  if (!file) { videoStatus.textContent = "Choose a video sample first."; return; }
-  if (file.size > MAX_VIDEO_BYTES) { videoStatus.textContent = "Video must be 3 MB or smaller."; return; }
+  if (!file) { videoStatus.textContent = "Choose a video first."; return; }
+  if (file.size > MAX_VIDEO_BYTES) { videoStatus.textContent = "Video must be 1 GB or smaller."; return; }
   const btn = document.getElementById("analyzeVideoBtn");
   btn.disabled = true;
-  btn.textContent = "Analyzing…";
-  videoStatus.textContent = "Preparing your video for secure, temporary analysis…";
+  videoPauseBtn?.classList.add("hidden");
+  videoResumeBtn?.classList.add("hidden");
+  videoCancelBtn?.classList.add("hidden");
+  videoDeleteBtn?.classList.add("hidden");
+  if (videoProgress) { videoProgress.value = 0; videoProgress.classList.remove("hidden"); }
   videoResult.classList.add("hidden");
   try {
     const idToken = await window.ZENVORA_GET_ID_TOKEN?.();
     if (!idToken) throw new Error("Your sign-in session expired. Please sign in again.");
-    const base64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Could not read this video file."));
-      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-      reader.readAsDataURL(file);
+    videoStatus.textContent = "Preparing direct, resumable upload…";
+    const { upload } = await import("https://esm.sh/@upstash/blob@latest/browser");
+    videoUploadTask = upload(file, {
+      route: "/api/video-upload?route=video",
+      headers: async () => ({ Authorization: "Bearer " + (await window.ZENVORA_GET_ID_TOKEN?.()) })
     });
-    videoStatus.textContent = "Sending the sample directly to Zeno. No Storage bucket is used…";
-    const response = await fetch((window.ZENVORA_API_BASE || "") + "/api/analyze-video", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
-      body: JSON.stringify({
-        videoBase64: base64,
-        mimeType: file.type,
-        category: document.getElementById("videoAnalysisType").value,
-        brief: document.getElementById("videoAnalysisBrief").value.trim()
-      })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Zeno could not analyze this video. Please try again.");
-    videoResult.innerHTML = '<div class="analysis-result-head"><div><div class="eyebrow">ZENO REVIEW REPORT</div><h3>Your video analysis</h3></div><div class="analysis-score"><strong>'+safeText(data.score ?? "—")+'</strong><small>/ 100</small></div></div><div class="analysis-report"><pre>'+safeText(data.report || "Analysis completed.")+'</pre></div>';
+    const unsubscribe = videoUploadTask.subscribe(() => renderVideoUploadState(videoUploadTask.snapshot()));
+    const blob = await videoUploadTask.done;
+    unsubscribe();
+    uploadedVideoPath = blob.path;
+    uploadedVideoUrl = blob.url || null;
+    videoDeleteBtn?.classList.remove("hidden");
+    videoStatus.textContent = "Upload complete. The video is stored in your Upstash bucket. AI review processing is a separate step and is not yet connected to this large-file upload.";
+    videoProgressLabel.textContent = "100% uploaded";
+    videoProgress.value = 100;
+    videoResult.innerHTML = '<div class="analysis-result-head"><div><div class="eyebrow">VIDEO UPLOADED</div><h3>Ready for the next analysis step</h3></div><div class="analysis-score"><strong>✓</strong></div></div><p class="analysis-report">Your video reached Upstash Blob successfully. Use “Delete uploaded video” when you no longer need this temporary upload.</p>';
     videoResult.classList.remove("hidden");
-    videoStatus.textContent = "Analysis complete. Your temporary video was processed; review your score below.";
     videoResult.scrollIntoView({behavior:"smooth",block:"start"});
   } catch (error) {
-    videoStatus.textContent = error.message || "Video analysis failed. Please try again.";
+    videoStatus.textContent = error.message || "Upload failed. Please try again.";
   } finally {
     btn.disabled = false;
-    btn.textContent = "Analyze my video ↗";
+    btn.textContent = "Upload video ↗";
+    videoUploadTask = null;
   }
 });
 
