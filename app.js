@@ -152,6 +152,8 @@ window.addEventListener("zenvora-user-ready", event => {
   loadZenoAccount();
 });
 window.addEventListener("zenvora-user-signed-out", () => {
+  const roleBadge = document.getElementById("roleBadge");
+  if (roleBadge) roleBadge.classList.add("hidden");
   activeUserKey = null;
   resetZenoSession();
 });
@@ -355,6 +357,8 @@ document.getElementById("refreshPayments").addEventListener("click", loadPayment
 window.addEventListener("zenvora-user-ready", event => {
   window.ZENVORA_CURRENT_UID = event.detail && event.detail.uid;
   const isAdmin = Boolean(event.detail && event.detail.isAdmin);
+  const roleBadge = document.getElementById("roleBadge");
+  if (roleBadge) { roleBadge.textContent = isAdmin ? "ADMIN" : "MEMBER"; roleBadge.classList.remove("hidden"); roleBadge.classList.toggle("admin", isAdmin); }
   document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);
   const adminLink = document.querySelector('[data-view="payments"]');
   if (adminLink) adminLink.querySelector(".nav-icon").textContent = isAdmin ? "₹" : "₹";
