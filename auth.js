@@ -29,7 +29,7 @@ window.ZENVORA_PAYMENT_STORE = {
     const user = auth.currentUser;
     if (!user) throw new Error("Please sign in again.");
     const cleanUtr = String(utr || "").trim();
-    const cleanPhone = String(phone || "").replace(/\\D/g, "");
+    const cleanPhone = String(phone || "").replace(/\D/g, "");
     if (!/^[0-9]{10}$/.test(cleanPhone)) throw new Error("Enter a valid 10-digit mobile number.");
     if (cleanUtr.length < 8) throw new Error("Enter a valid UTR / transaction reference.");
     return addDoc(collection(db, "paymentRequests"), {
