@@ -90,9 +90,11 @@ async function sendToZeno(message) {
   const pending = addMessage("assistant","Zeno is thinking…");
   pending.classList.add("is-thinking");
   try {
+    const idToken = await window.ZENVORA_GET_ID_TOKEN?.();
+    if (!idToken) throw new Error("Please sign in again to use Zeno.");
     const response = await fetch(`${window.ZENVORA_API_BASE || ""}/api/chat`, {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"application/json","Authorization":`Bearer ${idToken}`},
       body:JSON.stringify({message:clean,previousInteractionId})
     });
     const data = await response.json().catch(()=>({}));
