@@ -115,12 +115,16 @@ showView = function(view){
 
 navLinks.forEach(link => link.addEventListener("click", event => {
   event.preventDefault();
+  closeMobileNavigation();
   const view = link.dataset.view;
   history.replaceState(null, "", "#" + view);
   showView(view);
 }));
 const menuBtn = document.getElementById("menuBtn");
 const sidebar = document.getElementById("sidebar");
+const sidebarClose = document.getElementById("sidebarClose");
+function closeMobileNavigation(){ sidebar.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); menuBtn.setAttribute("aria-label","Open menu"); }
+sidebarClose.addEventListener("click", closeMobileNavigation);
 menuBtn.setAttribute("aria-expanded", "false");
 menuBtn.addEventListener("click", () => {
   const open = sidebar.classList.toggle("open");
