@@ -1,7 +1,33 @@
+const crypto = require("crypto");
+
 // Vercel serverless function: POST /api/chat
 // Keep GEMINI_API_KEY in Vercel Project Settings > Environment Variables.
 const MODEL = process.env.GEMINI_MODEL || "gemini-helium";
 const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+let firebaseCertsCache = { expiresAt: 0, certs: null };
+
+async function verifyFirebaseIdToken(token) {
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new Error("Invalid token");
+  const header = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
+  const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("Invalid token header");
+  const now = Math.floor(Date.now() / 1000);
+  if (claims.aud !== "zenvora-v20" || claims.iss !== "https://securetoken.google.com/zenvora-v20" || !claims.sub || claims.sub.length > 128 || claims.exp <= now || claims.iat > now || claims.auth_time > now) throw new Error("Invalid token claims");
+  if (!firebaseCertsCache.certs || firebaseCertsCache.expiresAt < Date.now()) {
+    const response = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com");
+    if (!response.ok) throw new Error("Could not verify token");
+    firebaseCertsCache = { certs: await response.json(), expiresAt: Date.now() + 50 * 60 * 1000 };
+  }
+  const cert = firebaseCertsCache.certs[header.kid];
+  if (!cert) throw new Error("Unknown signing key");
+  const verifier = crypto.createVerify("RSA-SHA256");
+  verifier.update(parts[0] + "." + parts[1]);
+  verifier.end();
+  if (!verifier.verify(cert, Buffer.from(parts[2], "base64url"))) throw new Error("Invalid signature");
+  return claims;
+}
+
 const SYSTEM_GUIDE = [
   "You are Zeno, the friendly AI learning companion inside Zenvora V 2.0.",
   "Help learners understand concepts, solve doubts step by step, create quizzes, study plans, coding explanations, debugging guidance, career exploration, and summarize text the learner provides.",
@@ -19,7 +45,7 @@ function applyCors(req, res) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   }
 }
 
@@ -41,6 +67,15 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return send(res, 405, { error: "Method not allowed. Use POST." });
   }
+  const authHeader = req.headers.authorization || "";
+  const match = authHeader.match(/^Bearer (.+)$/);
+  if (!match) return send(res, 401, { error: "Please sign in to use Zeno." });
+  try {
+    req.firebaseUser = await verifyFirebaseIdToken(match[1]);
+  } catch (error) {
+    return send(res, 401, { error: "Your session is invalid or expired. Please sign in again." });
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return send(res, 503, { error: "Zeno is not configured yet. Add GEMINI_API_KEY in Vercel Environment Variables, then redeploy." });
 
