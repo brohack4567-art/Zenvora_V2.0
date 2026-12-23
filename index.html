@@ -133,13 +133,13 @@
         <label class="analysis-field">What should Zeno focus on? <span>(optional)</span>
           <textarea id="videoAnalysisBrief" rows="2" maxlength="1200" placeholder="Describe your goal, tools used, or what you want feedback on…"></textarea>
         </label>
-        <label class="video-upload-zone" for="videoAnalysisFile"><span class="upload-symbol">＋</span><b>Choose a video sample</b><small>MP4, MOV or WebM · Maximum 15 MB</small><input id="videoAnalysisFile" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required></label>
+        <label class="video-upload-zone" for="videoAnalysisFile"><span class="upload-symbol">＋</span><b>Choose a video sample</b><small>MP4, MOV or WebM · Maximum 3 MB</small><input id="videoAnalysisFile" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required></label>
         <div id="videoPreviewWrap" class="video-preview-wrap hidden"><video id="videoAnalysisPreview" controls playsinline></video><div id="videoFileName" class="video-file-name"></div></div>
         <button id="analyzeVideoBtn" class="primary-btn video-analyze-btn" type="submit">Analyze my video ↗</button>
-        <p id="videoAnalysisStatus" class="video-analysis-status" role="status" aria-live="polite">Your video is uploaded privately under your signed-in account. Maximum size: 15 MB.</p>
+        <p id="videoAnalysisStatus" class="video-analysis-status" role="status" aria-live="polite">No cloud storage. Video is sent directly for temporary analysis and is not saved. Maximum size: 3 MB.</p>
       </form>
       <div id="videoAnalysisResult" class="video-analysis-result hidden" aria-live="polite"></div>
-      <small class="analysis-disclaimer">Scores are AI-estimated learning feedback, not official grades or professional certification. Video analysis uses Gemini and may consume API quota.</small>
+      <small class="analysis-disclaimer">Scores are AI-estimated learning feedback, not official grades or professional certification. No paid storage is used. Gemini free-tier availability and usage limits apply.</small>
     </section>
     <small class="zeno-disclaimer">Check important information with trusted sources. Do not share passwords or sensitive personal information.</small>
   </div>
