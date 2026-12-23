@@ -44,6 +44,10 @@ window.ZENVORA_COURSES = [
 ["Privacy and protection",["App permissions and data sharing","Device updates and backups","Secure Wi-Fi and browsing habits"]],
 ["Responsible digital life",["Digital footprint and reputation","Copyright and respectful communication","Build your safety checklist"]]}
 ];
+window.ZENVORA_VIDEOS = [
+{id:"dX8396ZmSPk",courseId:"web",course:"Web Development",title:"Web Development with HTML & CSS — Full Course for Beginners",source:"freeCodeCamp.org"},
+{id:"eWRfhZUzrAc",courseId:"python",course:"Python Programming",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"}
+];
 window.ZENVORA_LESSON_TEXT = {
 "How websites work":"A website is a collection of resources delivered to a browser. The browser requests files from a server, then interprets HTML for structure, CSS for presentation and JavaScript for behaviour. Try opening Developer Tools and inspecting the Elements panel.",
 "Browsers, servers and URLs":"A URL identifies a resource. DNS helps resolve a domain to an IP address, and HTTP/HTTPS carries requests and responses. HTTPS encrypts data in transit. Activity: identify the protocol, domain and path in three URLs.",
