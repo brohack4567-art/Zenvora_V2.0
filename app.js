@@ -61,6 +61,28 @@ function resetZenoSession() {
 }
 window.ZENVORA_RESET_SESSION = resetZenoSession;
 
+function compactMemory(value, maxChars = 1800) {
+  const lines = String(value || "")
+    .replace(/\\r/g, "")
+    .split(/[\\n;]+/)
+    .map(line => line.replace(/^[-•\\s]+/, "").replace(/\\s+/g, " ").trim())
+    .filter(Boolean);
+  const unique = [];
+  const seen = new Set();
+  for (const line of lines) {
+    const key = line.toLowerCase();
+    if (!seen.has(key)) { seen.add(key); unique.push(line); }
+  }
+  let result = "";
+  // Keep the newest facts first when the memory budget is reached.
+  for (const line of unique.reverse()) {
+    const next = result ? result + "\\n" + line : line;
+    if (next.length > maxChars) continue;
+    result = next;
+  }
+  return result;
+}
+
 function addMessage(role, text) {
   const row = document.createElement("div");
   row.className = "chat-message " + role;
@@ -122,7 +144,7 @@ async function sendToZeno(message) {
     if (!note) return;
     if (!store) { addMessage("assistant", "Your account memory is not ready. Please sign in again."); return; }
     try {
-      personalMemory = [personalMemory, note].filter(Boolean).join("\\n").slice(-6000);
+      personalMemory = compactMemory([personalMemory, note].filter(Boolean).join("\\n"));
       await store.saveMemory(personalMemory);
       await store.saveMessage("user", clean);
       await store.saveMessage("assistant", "I'll keep that in your Zenvora account memory.");
@@ -146,7 +168,7 @@ async function sendToZeno(message) {
     const response = await fetch(`${window.ZENVORA_API_BASE || ""}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
-      body: JSON.stringify({ message: clean, previousInteractionId, memory: personalMemory })
+      body: JSON.stringify({ message: clean, previousInteractionId, memory: previousInteractionId ? "" : personalMemory })
     });
     const data = await response.json().catch(() => ({}));
     pending.remove();
