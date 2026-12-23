@@ -133,13 +133,15 @@
         <label class="analysis-field">What should Zeno focus on? <span>(optional)</span>
           <textarea id="videoAnalysisBrief" rows="2" maxlength="1200" placeholder="Describe your goal, tools used, or what you want feedback on…"></textarea>
         </label>
-        <label class="video-upload-zone" for="videoAnalysisFile"><span class="upload-symbol">＋</span><b>Choose a video sample</b><small>MP4, MOV or WebM · Maximum 3 MB</small><input id="videoAnalysisFile" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required></label>
+        <label class="video-upload-zone" for="videoAnalysisFile"><span class="upload-symbol">＋</span><b>Choose a video sample</b><small>MP4, MOV or WebM · Maximum 1 GB</small><input id="videoAnalysisFile" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required></label>
+        <div class="video-upload-progress hidden"><progress id="videoUploadProgress" max="100" value="0"></progress><small id="videoUploadProgressLabel">0% uploaded</small><div class="video-upload-controls"><button type="button" id="videoPauseBtn" class="outline-btn hidden">Pause</button><button type="button" id="videoResumeBtn" class="outline-btn hidden">Resume</button><button type="button" id="videoCancelBtn" class="outline-btn hidden">Cancel</button></div></div>
         <div id="videoPreviewWrap" class="video-preview-wrap hidden"><video id="videoAnalysisPreview" controls playsinline></video><div id="videoFileName" class="video-file-name"></div></div>
-        <button id="analyzeVideoBtn" class="primary-btn video-analyze-btn" type="submit">Analyze my video ↗</button>
-        <p id="videoAnalysisStatus" class="video-analysis-status" role="status" aria-live="polite">No cloud storage. Video is sent directly for temporary analysis and is not saved. Maximum size: 3 MB.</p>
+        <button id="analyzeVideoBtn" class="primary-btn video-analyze-btn" type="submit">Upload video ↗</button>
+        <p id="videoAnalysisStatus" class="video-analysis-status" role="status" aria-live="polite">Direct browser upload to Upstash Blob · Maximum size: 1 GB · Free-tier storage quota applies.</p>
+      <button type="button" id="videoDeleteBtn" class="outline-btn hidden">Delete uploaded video</button>
       </form>
       <div id="videoAnalysisResult" class="video-analysis-result hidden" aria-live="polite"></div>
-      <small class="analysis-disclaimer">Scores are AI-estimated learning feedback, not official grades or professional certification. No paid storage is used. Gemini free-tier availability and usage limits apply.</small>
+      <small class="analysis-disclaimer">Scores are AI-estimated learning feedback, not official grades or professional certification. Upstash Blob Free tier includes 1 GB total bucket storage; uploads stop when the quota is reached. Gemini analysis is not yet connected to this large-file upload.</small>
     </section>
     <small class="zeno-disclaimer">Check important information with trusted sources. Do not share passwords or sensitive personal information.</small>
   </div>
