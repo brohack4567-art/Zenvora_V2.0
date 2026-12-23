@@ -138,35 +138,72 @@ async function sendToZeno(message) {
   const clean = String(message || "").trim();
   if (!clean || isSending) return;
   const store = window.ZENVORA_CHAT_STORE;
-  if (/^(remember:|याद रखना:|याद रखो:)/i.test(clean)) {
+  if (!store) {
+    addMessage("assistant", "Your account workspace is not ready. Please sign in again.");
+    return;
+  }
+
+  setBusy(true);
+  chatInput.value = "";
+  addMessage("user", clean);
+
+  const isRememberCommand = /^(remember:|याद रखना:|याद रखो:)/i.test(clean);
+  if (isRememberCommand) {
     const note = clean.replace(/^(remember:|याद रखना:|याद रखो:)\s*/i, "").trim();
-    if (!note) return;
-    if (!store) { addMessage("assistant", "Your account memory is not ready. Please sign in again."); return; }
+    if (!note) {
+      setBusy(false);
+      return;
+    }
     try {
       personalMemory = compactMemory([personalMemory, note].filter(Boolean).join("\n"));
       await store.saveMemory(personalMemory);
-      // Start the model request immediately; history writes must not delay the answer.
+      addMessage("assistant", "Got it — I'll keep that in mind for your Zenvora learning experience.");
+      await store.saveMessage("user", clean);
+      await store.saveMessage("assistant", "Got it — I'll keep that in mind for your Zenvora learning experience.");
+    } catch (error) {
+      console.warn("Could not save learner memory:", error);
+      addMessage("assistant", "I couldn't save that memory. Please try again.");
+    } finally {
+      setBusy(false);
+      chatInput.focus();
+    }
+    return;
+  }
+
+  const pending = addMessage("assistant", "Zeno is thinking…");
+  try {
+    const idToken = await window.ZENVORA_GET_ID_TOKEN?.();
+    if (!idToken) throw new Error("Your sign-in session expired. Please sign in again.");
+
     const historyWrite = store.saveMessage("user", clean).catch(error => {
       console.warn("Could not save the user message:", error);
     });
-    const responsePromise = fetch((window.ZENVORA_API_BASE || "") + "/api/chat", {
+    const response = await fetch((window.ZENVORA_API_BASE || "") + "/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
-      body: JSON.stringify({ message: clean, previousInteractionId, memory: previousInteractionId ? "" : personalMemory })
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + idToken
+      },
+      body: JSON.stringify({
+        message: clean,
+        previousInteractionId,
+        memory: previousInteractionId ? "" : personalMemory
+      })
     });
-    const response = await responsePromise;
     const data = await response.json().catch(() => ({}));
     pending.remove();
     if (!response.ok) throw new Error(data.error || "Zeno could not respond. Please try again.");
+
     previousInteractionId = data.interactionId || previousInteractionId;
     const reply = data.reply || "I couldn't create a response. Please try again.";
     addMessage("assistant", reply);
-    // Persist in the background after rendering so Firestore latency is not user-facing.
+
     Promise.all([
       historyWrite,
       store.saveMessage("assistant", reply),
       store.saveSession(previousInteractionId)
     ]).catch(error => console.warn("Could not persist the latest Zeno turn:", error));
+
     if (data.memory && data.memory !== personalMemory) {
       personalMemory = compactMemory(data.memory, 1800);
       store.saveMemory(personalMemory).catch(error => console.warn("Could not save Zeno memory:", error));
