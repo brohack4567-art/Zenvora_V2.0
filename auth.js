@@ -25,14 +25,16 @@ window.ZENVORA_GET_ID_TOKEN = () => auth.currentUser?.getIdToken() || Promise.re
 // Every Zeno record is stored below the authenticated user's own UID.
 window.ZENVORA_IS_ADMIN_UID = "w5RwzvSXF1VQseWRScPwnwlPRCF3";
 window.ZENVORA_PAYMENT_STORE = {
-  async submit(plan, amount, utr, note) {
+  async submit(plan, amount, utr, note, phone) {
     const user = auth.currentUser;
     if (!user) throw new Error("Please sign in again.");
     const cleanUtr = String(utr || "").trim();
+    const cleanPhone = String(phone || "").replace(/\\D/g, "");
+    if (!/^[0-9]{10}$/.test(cleanPhone)) throw new Error("Enter a valid 10-digit mobile number.");
     if (cleanUtr.length < 8) throw new Error("Enter a valid UTR / transaction reference.");
     return addDoc(collection(db, "paymentRequests"), {
       uid: user.uid, email: user.email || "", plan: String(plan), amount: Number(amount),
-      utr: cleanUtr, note: String(note || "").slice(0, 160), status: "pending",
+      utr: cleanUtr, phone: cleanPhone, note: String(note || "").slice(0, 160), status: "pending",
       submittedAt: serverTimestamp()
     });
   },
