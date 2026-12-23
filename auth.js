@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCejylAVKT6cZHP7N03Cr4CYA8YVrbhg0Q",
@@ -14,6 +15,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 isSupported().then(supported => { if (supported) getAnalytics(app); }).catch(() => {});
 
 window.ZENVORA_API_BASE = "https://zenvorav20.vercel.app";
@@ -33,6 +35,32 @@ const switchButton = document.getElementById("authSwitch");
 const switchText = document.getElementById("authSwitchText");
 const forgot = document.getElementById("forgotPassword");
 let mode = "login";
+
+async function initializeUserWorkspace(user) {
+  const userRef = doc(db, "users", user.uid);
+  const snapshot = await getDoc(userRef);
+  if (!snapshot.exists()) {
+    await setDoc(userRef, {
+      uid: user.uid,
+      displayName: user.displayName || user.email?.split("@")[0] || "Zenvora Learner",
+      email: user.email || "",
+      photoURL: user.photoURL || "",
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      settings: { theme: "system" },
+      progress: { coursesCompleted: 0, xp: 0, streak: 0 },
+      savedItems: []
+    });
+  } else {
+    await setDoc(userRef, {
+      displayName: user.displayName || user.email?.split("@")[0] || "Zenvora Learner",
+      email: user.email || "",
+      photoURL: user.photoURL || "",
+      lastLoginAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+}
 
 function showMessage(text, success = false) {
   message.textContent = text;
@@ -102,9 +130,18 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
   window.ZENVORA_RESET_SESSION?.();
   await signOut(auth);
 });
-onAuthStateChanged(auth, user => {
+onAuthStateChanged(auth, async user => {
   window.ZENVORA_RESET_SESSION?.();
   if (user) {
+    try {
+      await initializeUserWorkspace(user);
+    } catch (error) {
+      console.error("Could not initialize the private user workspace:", error);
+      showMessage("Your account is signed in, but your private profile could not load. Check Firestore rules and try again.");
+      shell.classList.add("hidden");
+      gate.classList.remove("hidden");
+      return;
+    }
     gate.classList.add("hidden");
     shell.classList.remove("hidden");
     const displayName = user.displayName || user.email?.split("@")[0] || "Zenvora Learner";
