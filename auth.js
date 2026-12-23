@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc, query, orderBy, limit, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCejylAVKT6cZHP7N03Cr4CYA8YVrbhg0Q",
@@ -19,7 +19,56 @@ const db = getFirestore(app);
 isSupported().then(supported => { if (supported) getAnalytics(app); }).catch(() => {});
 
 window.ZENVORA_API_BASE = "https://zenvorav20.vercel.app";
+
 window.ZENVORA_GET_ID_TOKEN = () => auth.currentUser?.getIdToken() || Promise.resolve(null);
+
+// Every Zeno record is stored below the authenticated user's own UID.
+window.ZENVORA_CHAT_STORE = {
+  async load() {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Please sign in again.");
+    const base = collection(db, "users", user.uid, "zeno", "messages");
+    const snapshot = await getDocs(query(base, orderBy("createdAt", "asc"), limit(200)));
+    const messages = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    const sessionSnap = await getDoc(doc(db, "users", user.uid, "zeno", "session"));
+    const memorySnap = await getDoc(doc(db, "users", user.uid, "zeno", "memory"));
+    return {
+      messages,
+      interactionId: sessionSnap.exists() ? sessionSnap.data().interactionId || null : null,
+      memory: memorySnap.exists() ? memorySnap.data().summary || "" : ""
+    };
+  },
+  async saveMessage(role, text) {
+    const user = auth.currentUser;
+    if (!user) return;
+    await addDoc(collection(db, "users", user.uid, "zeno", "messages"), {
+      role, text, createdAt: serverTimestamp()
+    });
+  },
+  async saveSession(interactionId) {
+    const user = auth.currentUser;
+    if (!user) return;
+    await setDoc(doc(db, "users", user.uid, "zeno", "session"), {
+      interactionId: interactionId || null, updatedAt: serverTimestamp()
+    }, { merge: true });
+  },
+  async saveMemory(summary) {
+    const user = auth.currentUser;
+    if (!user) return;
+    await setDoc(doc(db, "users", user.uid, "zeno", "memory"), {
+      summary: String(summary || "").slice(0, 6000), updatedAt: serverTimestamp()
+    }, { merge: true });
+  },
+  async clearHistory() {
+    const user = auth.currentUser;
+    if (!user) return;
+    const snapshot = await getDocs(collection(db, "users", user.uid, "zeno", "messages"));
+    await Promise.all(snapshot.docs.map(item => deleteDoc(item.ref)));
+    await setDoc(doc(db, "users", user.uid, "zeno", "session"), {
+      interactionId: null, updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+};
 
 const gate = document.getElementById("authGate");
 const shell = document.getElementById("appShell");
