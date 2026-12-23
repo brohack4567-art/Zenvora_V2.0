@@ -192,3 +192,6 @@
 .plan-price{font:800 27px Manrope;color:#2d2930;margin:12px 0}
 .plan-price small{font-size:10px;color:#999;font-weight:500}
 @media(max-width:600px){.payment-form{grid-template-columns:1fr}.payment-request{align-items:flex-start;flex-direction:column}.payment-actions{width:100%}.payment-actions button{flex:1}.payment-form-panel,.payment-admin-panel{padding:17px}}
+
+.role-badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 11px;border-radius:999px;background:#f0edf5;color:#6e637c;border:1px solid #e5deec;font:800 9px "DM Sans";letter-spacing:1px}
+.role-badge.admin{background:#fff1df;color:#9b5c20;border-color:#f1d4ad;box-shadow:0 3px 12px #d79b4a18}
