@@ -2,6 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/fireba
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc, query, orderBy, limit, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCejylAVKT6cZHP7N03Cr4CYA8YVrbhg0Q",
@@ -16,6 +17,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 isSupported().then(supported => { if (supported) getAnalytics(app); }).catch(() => {});
 
 window.ZENVORA_API_BASE = "https://zenvorav20.vercel.app";
@@ -60,6 +62,23 @@ window.ZENVORA_PAYMENT_STORE = {
         paymentRequestId: request.id, updatedAt: serverTimestamp()
       });
     }
+  }
+};
+
+
+window.ZENVORA_VIDEO_STORE = {
+  async upload(file) {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Please sign in again.");
+    if (!(file instanceof File)) throw new Error("Choose a video file first.");
+    if (file.size > 15 * 1024 * 1024) throw new Error("Video must be 15 MB or smaller.");
+    const allowed = ["video/mp4", "video/quicktime", "video/webm"];
+    if (!allowed.includes(file.type)) throw new Error("Use an MP4, MOV or WebM video.");
+    const safeName = String(file.name || "sample-video").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-90);
+    const path = "videoSubmissions/" + user.uid + "/" + Date.now() + "-" + safeName;
+    const fileRef = storageRef(storage, path);
+    await uploadBytes(fileRef, file, { contentType: file.type, customMetadata: { ownerUid: user.uid } });
+    return { url: await getDownloadURL(fileRef), name: safeName, size: file.size, type: file.type };
   }
 };
 
