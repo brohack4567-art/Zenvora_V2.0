@@ -69,26 +69,33 @@ window.ZENVORA_CHAT_STORE = {
   async load() {
     const user = auth.currentUser;
     if (!user) throw new Error("Please sign in again.");
-    const base = collection(db, "users", user.uid, "zeno", "messages");
-    // Read the user message collection without an ordered query.
-    // Sort locally so unusual timestamp values cannot block saved-chat loading.
-    const snapshot = await getDocs(base);
-    const messages = snapshot.docs
-      .map(item => ({ id: item.id, ...item.data() }))
-      .sort((a, b) => {
-        const millis = value => value && typeof value.toMillis === "function" ? value.toMillis() : 0;
-        return millis(a.createdAt) - millis(b.createdAt);
-      })
-      .slice(-200);
-    const sessionSnap = await getDoc(doc(db, "users", user.uid, "zeno", "session"));
-    const memorySnap = await getDoc(doc(db, "users", user.uid, "zeno", "memory"));
-    return {
-      messages,
-      interactionId: sessionSnap.exists() ? sessionSnap.data().interactionId || null : null,
-      memory: memorySnap.exists() ? memorySnap.data().summary || "" : ""
-    };
-  },
-  async saveMessage(role, text) {
+    let stage = "messages";
+    try {
+      const base = collection(db, "users", user.uid, "zeno", "messages");
+      const snapshot = await getDocs(base);
+      const messages = snapshot.docs
+        .map(item => ({ id: item.id, ...item.data() }))
+        .sort((a, b) => {
+          const millis = value => value && typeof value.toMillis === "function" ? value.toMillis() : 0;
+          return millis(a.createdAt) - millis(b.createdAt);
+        })
+        .slice(-200);
+      stage = "session";
+      const sessionSnap = await getDoc(doc(db, "users", user.uid, "zeno", "session"));
+      stage = "memory";
+      const memorySnap = await getDoc(doc(db, "users", user.uid, "zeno", "memory"));
+      return {
+        messages,
+        interactionId: sessionSnap.exists() ? sessionSnap.data().interactionId || null : null,
+        memory: memorySnap.exists() ? memorySnap.data().summary || "" : ""
+      };
+    } catch (error) {
+      const detail = error && error.message ? String(error.message) : "Unknown Firestore error";
+      const wrapped = new Error("Firestore " + stage + " read failed: " + detail);
+      wrapped.code = error && error.code ? error.code : "unknown";
+      throw wrapped;
+    }
+  },  async saveMessage(role, text) {
     const user = auth.currentUser;
     if (!user) return;
     await addDoc(collection(db, "users", user.uid, "zeno", "messages"), {
