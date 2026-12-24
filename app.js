@@ -16,32 +16,44 @@ const titles = {
   profile:["My Profile","Your skills, work and milestones","Your growth, all in one place.","♙"],
   saved:["Saved items","Your personal collection","Keep the good ideas close.","♡"]
 };
-function showView(view) {
-  const item = titles[view] || titles.home;
-  const isHome = view === "home";
-  const isAI = view === "ai";
+function showView(view, options = {}) {
+  const safeView = Object.prototype.hasOwnProperty.call(titles, view) ? view : "home";
+  const item = titles[safeView];
+  const isHome = safeView === "home";
+  const isAI = safeView === "ai";
+  const isPayments = safeView === "payments";
+
   homeView.classList.toggle("hidden", !isHome);
-  genericView.classList.toggle("hidden", isHome || isAI || view === "payments");
   aiView.classList.toggle("hidden", !isAI);
-  paymentsView.classList.toggle("hidden", view !== "payments");
+  paymentsView.classList.toggle("hidden", !isPayments);
+  genericView.classList.toggle("hidden", isHome || isAI || isPayments);
   crumbName.textContent = item[0];
-  document.getElementById("genericTitle").textContent = item[0];
-  document.getElementById("genericSub").textContent = item[1];
-  document.getElementById("genericHeading").textContent = item[2];
-  document.getElementById("genericSymbol").textContent = item[3];
-  if (view === "plans") {
-    document.getElementById("genericCards").innerHTML = '<article class="panel plan-card"><span class="stat-icon orange">✧</span><div class="eyebrow">GET STARTED</div><h3>Basic</h3><p class="plan-price">₹49 <small>/ month</small></p><p>For beginners starting their learning journey.</p><ul><li>Starter learning experience</li><li>Monthly subscription</li></ul></article><article class="panel plan-card plan-featured"><span class="stat-icon purple">✦</span><div class="eyebrow">MOST POPULAR</div><h3>Pro</h3><p class="plan-price">₹149 <small>/ month</small></p><p>For regular learners and creators.</p><ul><li>Expanded learning experience</li><li>Monthly subscription</li></ul></article><article class="panel plan-card"><span class="stat-icon green">◇</span><div class="eyebrow">FULL EXPERIENCE</div><h3>Premium</h3><p class="plan-price">₹299 <small>/ month</small></p><p>For learners who want the complete experience.</p><ul><li>Full learning experience</li><li>Monthly subscription</li></ul></article>';
-  } else {
-    document.getElementById("genericCards").innerHTML = '<article class="panel"><span class="stat-icon orange">✧</span><h3>Discover</h3><p>Explore the Academy and choose a skill path.</p></article><article class="panel"><span class="stat-icon purple">⌘</span><h3>Create</h3><p>Build portfolio projects in Labs.</p></article><article class="panel"><span class="stat-icon green">↗</span><h3>Inspire</h3><p>Turn your learning into work worth sharing.</p></article>';
-  }
-  navLinks.forEach(link => link.classList.toggle("active", link.dataset.view === view));
-  const activeView = isAI ? aiView : (isHome ? homeView : (view === "payments" ? paymentsView : genericView));
+
+  if (!isHome && !isAI && !isPayments) renderGeneric(safeView);
+
+  navLinks.forEach(link => {
+    const active = link.dataset.view === safeView;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+
+  const activeView = isAI ? aiView : (isHome ? homeView : (isPayments ? paymentsView : genericView));
   activeView.classList.remove("view-enter");
   void activeView.offsetWidth;
   activeView.classList.add("view-enter");
-  if (view === "payments" && window.ZENVORA_CURRENT_UID === window.ZENVORA_IS_ADMIN_UID) loadPaymentQueue();
-  document.getElementById("sidebar").classList.remove("open");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (isPayments && window.ZENVORA_CURRENT_UID === window.ZENVORA_IS_ADMIN_UID) loadPaymentQueue();
+  closeMobileNavigation();
+  if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: "auto" });
+  return safeView;
+}
+
+function navigateTo(view, options = {}) {
+  if (!Object.prototype.hasOwnProperty.call(titles, view)) view = "home";
+  const nextHash = "#" + view;
+  if (options.history !== false && location.hash !== nextHash) history.pushState({ zenvoraView: view }, "", nextHash);
+  return showView(view);
 }
 
 /* Full learning workspace views */
@@ -102,26 +114,18 @@ function renderGeneric(view){
  if(view==="plans"){genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">MEMBERSHIP</div><h1>Choose your <em>plan.</em></h1><p class="subheading">Select the learning membership that fits your goals.</p></div></div><div class="learning-grid"><article class="learning-card"><div class="eyebrow">GET STARTED</div><h3>Basic</h3><h2>₹49 <small>/ month</small></h2><p>For learners beginning their journey.</p><ul><li>Access to starter courses</li><li>Learning progress tracker</li><li>Zeno AI access subject to usage limits</li></ul><a class="primary-btn" href="#payments" data-view="payments">Choose Basic ↗</a></article><article class="learning-card featured"><div class="eyebrow">MOST POPULAR</div><h3>Pro</h3><h2>₹149 <small>/ month</small></h2><p>For regular learners and creators.</p><ul><li>All learning paths</li><li>Project labs and challenges</li><li>Expanded AI usage</li></ul><a class="primary-btn" href="#payments" data-view="payments">Choose Pro ↗</a></article><article class="learning-card"><div class="eyebrow">FULL EXPERIENCE</div><h3>Premium</h3><h2>₹299 <small>/ month</small></h2><p>For ambitious learners building consistently.</p><ul><li>All Pro features</li><li>Priority learning resources</li><li>Advanced project pathways</li></ul><a class="primary-btn" href="#payments" data-view="payments">Choose Premium ↗</a></article></div>';return;}
  genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">ZENVORA ECOSYSTEM</div><h1>'+safeText(titles[view]?.[0]||"Workspace")+'</h1><p class="subheading">'+safeText(titles[view]?.[1]||"Your learning space.")+'</p></div></div>';
 }
-genericView.addEventListener("click",event=>{const link=event.target.closest("[data-view]");if(!link)return;event.preventDefault();const view=link.dataset.view;history.replaceState(null,"","#"+view);showView(view);});
-const originalShowView = showView;
-showView = function(view){
- const item=titles[view]||titles.home,isHome=view==="home",isAI=view==="ai",isPayments=view==="payments";
- homeView.classList.toggle("hidden",!isHome);aiView.classList.toggle("hidden",!isAI);paymentsView.classList.toggle("hidden",!isPayments);genericView.classList.toggle("hidden",isHome||isAI||isPayments);
- crumbName.textContent=item[0];
- if(!isHome&&!isAI&&!isPayments)renderGeneric(view);
- navLinks.forEach(link=>link.classList.toggle("active",link.dataset.view===view));
- const active=isAI?aiView:(isHome?homeView:(isPayments?paymentsView:genericView));active.classList.remove("view-enter");void active.offsetWidth;active.classList.add("view-enter");
- if(isPayments&&window.ZENVORA_CURRENT_UID===window.ZENVORA_IS_ADMIN_UID)loadPaymentQueue();
- document.getElementById("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
-};
-
-navLinks.forEach(link => link.addEventListener("click", event => {
+document.addEventListener("click", event => {
+  const target = event.target instanceof Element ? event.target.closest("[data-view], a[href^='#']") : null;
+  if (!target) return;
+  const view = target.dataset.view || target.getAttribute("href")?.slice(1);
+  if (!Object.prototype.hasOwnProperty.call(titles, view)) return;
   event.preventDefault();
-  closeMobileNavigation();
-  const view = link.dataset.view;
-  history.replaceState(null, "", "#" + view);
-  showView(view);
-}));
+  navigateTo(view);
+});
+
+window.addEventListener("popstate", () => showView(location.hash.slice(1) || "home"));
+window.addEventListener("hashchange", () => showView(location.hash.slice(1) || "home"));
+
 const menuBtn = document.getElementById("menuBtn");
 const sidebar = document.getElementById("sidebar");
 const sidebarClose = document.getElementById("sidebarClose");
@@ -134,7 +138,7 @@ menuBtn.addEventListener("click", () => {
   menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
 });
 
-document.getElementById("videoDetails").addEventListener("click", () => showView("academy"));
+document.getElementById("videoDetails").addEventListener("click", () => navigateTo("academy"));
 document.getElementById("todayDate").textContent = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
 const chatForm = document.getElementById("chatForm");
@@ -479,8 +483,8 @@ chatInput.addEventListener("keydown", event => {
     chatForm.requestSubmit();
   }
 });
-const initial = location.hash.replace("#", "") || "home";
-showView(titles[initial] ? initial : "home");
+const initial = location.hash.slice(1) || "home";
+showView(Object.prototype.hasOwnProperty.call(titles, initial) ? initial : "home");
 
 
 
