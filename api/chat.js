@@ -106,7 +106,7 @@ module.exports = async function handler(req, res) {
     // with Google's current fast stable Interactions model.
     let responseModel = MODEL;
     if (upstream.status === 503 && MODEL !== "gemini-3.8-flash") {
-      const fallbackPayload = { model: "gemini-3.8-flash", input: SYSTEM_GUIDE + context + "\\n\\nLearner message: " + message };
+      const fallbackPayload = { model: "gemini-3.8-flash", input: SYSTEM_GUIDE + context + "\n\nLearner message: " + message };
       upstream = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
