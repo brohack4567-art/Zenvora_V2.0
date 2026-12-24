@@ -282,7 +282,13 @@ onAuthStateChanged(auth, async user => {
       gate.classList.remove("hidden");
       return;
     }
-    try { window.ZENVORA_SUBSCRIPTION = await window.ZENVORA_SUBSCRIPTION_STORE.load(); } catch (error) { console.error("Subscription read failed:", error); window.ZENVORA_SUBSCRIPTION = null; }
+    window.ZENVORA_IS_ADMIN = user.uid === window.ZENVORA_IS_ADMIN_UID;
+    if (window.ZENVORA_IS_ADMIN) {
+      // Admin access is permanent and never depends on a paid subscription.
+      window.ZENVORA_SUBSCRIPTION = { uid: user.uid, plan: "Admin", status: "active", adminBypass: true };
+    } else {
+      try { window.ZENVORA_SUBSCRIPTION = await window.ZENVORA_SUBSCRIPTION_STORE.load(); } catch (error) { console.error("Subscription read failed:", error); window.ZENVORA_SUBSCRIPTION = null; }
+    }
     gate.classList.add("hidden");
     shell.classList.remove("hidden");
     const displayName = user.displayName || user.email?.split("@")[0] || "Zenvora Learner";
@@ -294,6 +300,7 @@ onAuthStateChanged(auth, async user => {
     window.dispatchEvent(new CustomEvent("zenvora-user-ready", { detail: { uid: user.uid, isAdmin: user.uid === window.ZENVORA_IS_ADMIN_UID } }));
   } else {
     window.ZENVORA_SUBSCRIPTION = null;
+    window.ZENVORA_IS_ADMIN = false;
     window.dispatchEvent(new Event("zenvora-user-signed-out"));
     shell.classList.add("hidden");
     gate.classList.remove("hidden");
