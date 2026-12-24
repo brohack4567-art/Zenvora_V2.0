@@ -65,7 +65,10 @@ function safeText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"
 function courseDoneCount(course){const p=readLearning();return p.done.filter(x=>x.startsWith(course.id+":")).length;}
 function courseCard(course){const done=courseDoneCount(course),total=course.modules.reduce((n,m)=>n+m[1].length,0),saved=readLearning().saved||[],isSaved=saved.includes("course:"+course.id);return '<article class="learning-card"><div class="learning-card-top"><span class="learning-icon '+course.color+'">'+course.icon+'</span><button class="filter-chip" data-save="'+course.id+'">'+(isSaved?"♥ Saved":"♡ Save")+'</button></div><div class="eyebrow">'+course.category+' · '+course.duration+'</div><h3>'+course.title+'</h3><p>'+course.description+'</p><div class="learning-progress"><i style="width:'+Math.round(done/total*100)+'%"></i></div><small>'+done+'/'+total+' lessons completed</small><button class="primary-btn" data-course="'+course.id+'">Open course ↗</button></article>';}
 function bindCourseCards(){genericView.querySelectorAll("[data-course]").forEach(b=>b.onclick=()=>openCourse(b.dataset.course));genericView.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const p=readLearning();p.saved=p.saved||[];const k="course:"+b.dataset.save;p.saved=p.saved.includes(k)?p.saved.filter(x=>x!==k):[...p.saved,k];writeLearning(p);b.textContent=p.saved.includes(k)?"♥ Saved":"♡ Save";});}
+function hasActiveSubscription(){const s=window.ZENVORA_SUBSCRIPTION;if(!s||s.status!=="active"||!s.expiresAt)return false;const t=s.expiresAt&&typeof s.expiresAt.toMillis==="function"?s.expiresAt.toMillis():new Date(s.expiresAt).getTime();return Number.isFinite(t)&&t>Date.now();}
+function renderSubscriptionLock(){const expired=Boolean(window.ZENVORA_SUBSCRIPTION&&window.ZENVORA_SUBSCRIPTION.status==="active");genericView.innerHTML='<section class="panel subscription-lock"><div class="eyebrow">MEMBERSHIP REQUIRED</div><h1>'+(expired?"Your subscription has expired.":"Unlock your learning journey.")+'</h1><p class="subheading">'+(expired?"Your paid learning access is locked. Renew to continue.":"An active, admin-verified subscription is required to open courses, lessons, labs and challenges.")+'</p><button class="primary-btn" id="subscriptionChoosePlan">View membership plans ↗</button></section>';document.getElementById("subscriptionChoosePlan").onclick=()=>navigateTo("plans");}
 function renderAcademy(){
+ if(!hasActiveSubscription()){renderSubscriptionLock();return;}
  const courses=window.ZENVORA_COURSES||[];
  const categories=["All","Creative","Technology"];
  const videos=window.ZENVORA_VIDEOS||[];
@@ -75,6 +78,7 @@ function renderAcademy(){
  genericView.querySelector('[data-category="All"]').classList.add("selected");
 }
 function openCourse(id){
+ if(!hasActiveSubscription()){renderSubscriptionLock();return;}
  const c=(window.ZENVORA_COURSES||[]).find(x=>x.id===id);if(!c)return;
  const p=readLearning(),total=c.modules.reduce((n,m)=>n+m[1].length,0),done=courseDoneCount(c);
  const videos=(window.ZENVORA_VIDEOS||[]).filter(v=>v.courseId===c.id);
@@ -85,6 +89,7 @@ function openCourse(id){
 }
 function iParse(v){return v.split(":").map(Number);}
 function openLesson(c,ij,button){
+ if(!hasActiveSubscription()){renderSubscriptionLock();return;}
  const [mi,li]=ij,lesson=c.modules[mi][1][li],key=c.id+":"+mi+":"+li,p=readLearning(),done=p.done.includes(key);
  const text=window.ZENVORA_LESSON_TEXT[lesson]||("Study "+lesson.toLowerCase()+". Identify the key concepts, follow the video lesson, practise the workflow and write down what you learned.");
  const video=(window.ZENVORA_VIDEOS||[]).find(v=>v.courseId===c.id);
@@ -97,6 +102,7 @@ function openLesson(c,ij,button){
 }
 
 function renderGeneric(view){
+ if(["academy","labs","play"].includes(view)&&!hasActiveSubscription()){renderSubscriptionLock();return;}
  if(view==="academy"){renderAcademy();return;}
  const pageData={
   labs:["Labs","Turn your new skills into portfolio-ready work.",(window.ZENVORA_LABS||[]).map(x=>'<article class="panel"><div class="eyebrow">'+safeText(x[1])+' · '+safeText(x[3])+'</div><h3>'+safeText(x[0])+'</h3><p>'+safeText(x[2])+'</p><button class="outline-btn" data-open-ai="'+safeText(x[0])+'">Plan this project with Zeno ↗</button></article>').join("")],
@@ -116,23 +122,23 @@ function renderGeneric(view){
 }
 function renderPlansPage(){
  const plans=[
-  {id:"Basic",price:49,kicker:"CORE LEARNING PASS",tag:"Best entry price",intro:"Start learning real, useful skills without paying for an expensive course bundle.",sections:[
+  {id:"Basic",price:50,duration:30,kicker:"CORE LEARNING PASS",tag:"Best entry price",intro:"Start learning real, useful skills without paying for an expensive course bundle.",sections:[
    ["All 6 core courses",["DaVinci Resolve video editing","CapCut PC + Mobile editing","KwaiCut mobile editing","JavaScript programming","Python programming","AI & Prompt Designing fundamentals"]],
    ["Learn by doing",["Full beginner learning paths and lesson lists","Curated video lessons with YouTube links/embeds where available","Course-wise practical assignments and capstone briefs","Zeno AI help to explain concepts and plan your practice"]],
    ["Your learning toolkit",["Personal course bookmarks and learning progress","Starter creator, coding and AI prompt examples"]]
   ]},
-  {id:"Pro",price:149,kicker:"EXTRA COURSES + CREATOR PASS",tag:"Most popular",intro:"For learners who want more than the basics: extra skill tracks, advanced lessons and bigger projects.",sections:[
+  {id:"Pro",price:149,duration:90,kicker:"EXTRA COURSES + CREATOR PASS",tag:"Most popular",intro:"For learners who want more than the basics: extra skill tracks, advanced lessons and bigger projects.",sections:[
    ["Everything in Basic",["All 6 core courses and their learning paths"]],
    ["3 additional skill tracks",["Canva & Graphic Design: thumbnails, posters, social creatives and brand kits","Web Development: HTML, CSS, responsive layouts and portfolio websites","Content Creation: YouTube workflow, scripting, editing strategy and channel growth"]],
    ["Advanced practice",["Advanced editing workflows and creator project briefs","JavaScript and Python mini-project pathways","Expanded AI prompt engineering exercises","Portfolio-ready assignments with Zeno-guided step-by-step planning"]]
   ]},
-  {id:"Premium",price:299,kicker:"COMPLETE CREATOR + AI PASS",tag:"Maximum learning value",intro:"For serious creators and builders who want the complete advanced learning library.",sections:[
+  {id:"Premium",price:299,duration:180,kicker:"COMPLETE CREATOR + AI PASS",tag:"Maximum learning value",intro:"For serious creators and builders who want the complete advanced learning library.",sections:[
    ["Everything in Pro",["All 9 core and additional course tracks"]],
    ["3 premium masterclasses",["AI Masterclass: LLMs, prompt systems, research and responsible AI workflows","AI Automation: workflow design, no-code automation concepts and agent projects","Freelancing & Digital Business: portfolio, client briefs, pricing and delivery workflow"]],
    ["Professional project library",["Advanced DaVinci and CapCut editing challenges","Full-stack website and coding capstone briefs","AI-powered creator workflow projects","Premium portfolio roadmap and project review rubrics","New premium lessons and masterclass additions during the active subscription"]]
   ]}
  ];
- genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">ZENVORA MEMBERSHIPS · 30 DAYS</div><h1>Unlock more than <em>just lessons.</em></h1><p class="subheading">Choose the learning library that matches your ambition. Higher plans unlock additional course tracks, masterclasses and practical project packs.</p></div></div><div class="plan-grid">'+plans.map(p=>'<article class="panel plan-card '+(p.id==="Pro"?"plan-featured":"")+'"><div class="eyebrow">'+p.kicker+'</div><h2>'+p.id+'</h2><p class="plan-price">₹'+p.price+' <small>/ 30 days</small></p><span class="plan-tag">'+p.tag+'</span><p class="plan-intro">'+p.intro+'</p>'+p.sections.map(s=>'<section class="plan-benefit-group"><h3>'+s[0]+'</h3><ul class="plan-benefits">'+s[1].map(b=>'<li><span>✓</span> '+b+'</li>').join("")+'</ul></section>').join("")+'<button class="primary-btn payment-select" data-plan="'+p.id+'" data-amount="'+p.price+'">Unlock '+p.id+' ↗</button></article>').join("")+'</div><section class="panel plan-faq"><h3>How membership works</h3><p>Membership lasts 30 days from approval. Choose a plan, pay using UPI and submit your UTR. Access starts only after the admin verifies the payment. Your plan does not include ad-free access.</p><p><b>Course access:</b> Basic includes the six core tracks. Pro adds three additional tracks. Premium adds three advanced masterclasses and the complete project library.</p><p><b>Renewal:</b> Membership is not auto-renewing. Submit a new payment request when your 30-day period ends.</p></section><footer>© 2026 ZENVORA V 2.0 <span>Learn more. Build more.</span></footer>';
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">ZENVORA MEMBERSHIPS · FLEXIBLE VALIDITY</div><h1>Unlock more than <em>just lessons.</em></h1><p class="subheading">Choose the learning library that matches your ambition. Higher plans unlock additional course tracks, masterclasses and practical project packs.</p></div></div><div class="plan-grid">'+plans.map(p=>'<article class="panel plan-card '+(p.id==="Pro"?"plan-featured":"")+'"><div class="eyebrow">'+p.kicker+'</div><h2>'+p.id+'</h2><p class="plan-price">₹'+p.price+' <small>/ '+(p.duration===30?'1 month':p.duration===90?'3 months':'6 months')+'</small></p><span class="plan-tag">'+p.tag+'</span><p class="plan-intro">'+p.intro+'</p>'+p.sections.map(s=>'<section class="plan-benefit-group"><h3>'+s[0]+'</h3><ul class="plan-benefits">'+s[1].map(b=>'<li><span>✓</span> '+b+'</li>').join("")+'</ul></section>').join("")+'<button class="primary-btn payment-select" data-plan="'+p.id+'" data-amount="'+p.price+'">Unlock '+p.id+' ↗</button></article>').join("")+'</div><section class="panel plan-faq"><h3>How membership works</h3><p>Validity starts from admin approval: Basic 1 month, Pro 3 months and Premium 6 months. Access starts only after admin verification. Membership is not auto-renewing.</p><p><b>Course access:</b> Basic includes the six core tracks. Pro adds three additional tracks. Premium adds three advanced masterclasses and the complete project library.</p><p><b>Renewal:</b> Membership is not auto-renewing. Submit a new payment request when your membership period ends.</p></section><footer>© 2026 ZENVORA V 2.0 <span>Learn more. Build more.</span></footer>';
  genericView.querySelectorAll(".payment-select").forEach(b=>b.addEventListener("click",()=>{navigateTo("payments");const target=document.querySelector('#paymentsView .payment-select[data-plan="'+b.dataset.plan+'"]');if(target)target.click();}));
 }
 
@@ -671,3 +677,5 @@ window.addEventListener("zenvora-user-ready", event => {
   if (adminLink) adminLink.querySelector(".nav-icon").textContent = isAdmin ? "₹" : "₹";
   if (isAdmin && !paymentsView.classList.contains("hidden")) loadPaymentQueue();
 });
+
+function refreshMembershipGate(){const v=location.hash.replace(/^#/,"");if(["academy","labs","play"].includes(v)&&!hasActiveSubscription())renderSubscriptionLock();}window.addEventListener("focus",refreshMembershipGate);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshMembershipGate();});setInterval(refreshMembershipGate,60000);
