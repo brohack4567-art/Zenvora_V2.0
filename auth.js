@@ -161,6 +161,7 @@ async function initializeUserWorkspace(user) {
       uid: user.uid,
       schemaVersion: 2,
       workspaceStatus: "fresh",
+      onboardingCompleted: false,
       displayName: user.displayName || user.email?.split("@")[0] || "Zenvora Learner",
       email: user.email || "",
       photoURL: user.photoURL || "",
@@ -193,7 +194,14 @@ async function initializeUserWorkspace(user) {
     if (!memorySnapshot.exists()) defaults.push(setDoc(zenoMemoryRef, { summary: "", updatedAt: serverTimestamp() }));
     if (defaults.length) await Promise.all(defaults);
   }
+  return isNewWorkspace;
 }
+
+window.ZENVORA_COMPLETE_ONBOARDING = async () => {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Please sign in again.");
+  await setDoc(doc(db, "users", user.uid), { onboardingCompleted: true, workspaceStatus: "ready", updatedAt: serverTimestamp() }, { merge: true });
+};
 
 function showMessage(text, success = false) {
   message.textContent = text;
@@ -271,8 +279,9 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 onAuthStateChanged(auth, async user => {
   window.ZENVORA_RESET_SESSION?.();
   if (user) {
+    let isNewWorkspace = false;
     try {
-      await initializeUserWorkspace(user);
+      isNewWorkspace = await initializeUserWorkspace(user);
     } catch (error) {
       console.error("Could not initialize the private user workspace:", error);
       const code = error && error.code ? String(error.code) : "unknown";
@@ -297,7 +306,7 @@ onAuthStateChanged(auth, async user => {
     document.getElementById("sideUserEmail").textContent = user.email || "Signed in";
     document.getElementById("sideAvatar").textContent = initial;
     document.getElementById("topAvatar").textContent = initial;
-    window.dispatchEvent(new CustomEvent("zenvora-user-ready", { detail: { uid: user.uid, isAdmin: user.uid === window.ZENVORA_IS_ADMIN_UID } }));
+    window.dispatchEvent(new CustomEvent("zenvora-user-ready", { detail: { uid: user.uid, isAdmin: user.uid === window.ZENVORA_IS_ADMIN_UID, isNewAccount: isNewWorkspace } }));
   } else {
     window.ZENVORA_SUBSCRIPTION = null;
     window.ZENVORA_IS_ADMIN = false;
