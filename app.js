@@ -218,7 +218,8 @@ async function loadZenoAccount() {
   } catch (error) {
     console.error("Zeno account data could not be loaded:", error);
     const code = error && error.code ? String(error.code) : "unknown";
-    addMessage("assistant", "Saved chat load failed (" + code + "). Please check Firestore rules/network, then refresh.");
+    const detail = error && error.message ? String(error.message).slice(0, 240) : "Unknown Firebase error";
+    addMessage("assistant", "Saved chat load failed (" + code + "): " + detail);
   }
 }
 window.addEventListener("zenvora-user-ready", event => {
