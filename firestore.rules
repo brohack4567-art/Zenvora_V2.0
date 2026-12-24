@@ -22,7 +22,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == "pending"
         && request.resource.data.plan in ["Basic", "Pro", "Premium"]
-        && request.resource.data.amount in [49, 149, 299]
+        && ((request.resource.data.plan == "Basic" && request.resource.data.amount == 50) || (request.resource.data.plan == "Pro" && request.resource.data.amount == 149) || (request.resource.data.plan == "Premium" && request.resource.data.amount == 299))
         && request.resource.data.utr is string
         && (request.resource.data.utr.size() == 0 || (request.resource.data.utr.size() >= 8 && request.resource.data.utr.size() <= 40))
         && request.resource.data.phone is string
