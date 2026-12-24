@@ -1,96 +1,89 @@
-/* ZENVORA Academy content library — structured starter curriculum */
+/* ZENVORA Academy — six complete learning tracks with embedded lessons and Zeno tasks.
+   YouTube embeds use public video IDs; if a creator disables embedding, the lesson link remains available. */
 window.ZENVORA_COURSES = [
-{id:"web",category:"Technology",level:"Beginner",duration:"6 weeks",title:"Web Development Foundations",tag:"BUILD FOR THE WEB",icon:"⌘",color:"orange",description:"Learn how websites work and build responsive pages with HTML, CSS and JavaScript.",project:"Build and publish a personal portfolio website.",modules:[
-["How the web works",["How websites work","Browsers, servers and URLs","Your first HTML page"]],
-["HTML essentials",["Document structure and semantic HTML","Text, links, images and lists","Forms and accessible markup"]],
-["CSS and responsive design",["Selectors, box model and spacing","Flexbox and CSS Grid","Responsive layouts and mobile-first design"]],
-["JavaScript foundations",["Variables, values and conditions","Functions, arrays and objects","DOM events and interactive UI"]],
-["Build a real website",["Plan a page with wireframes","Build navigation and content sections","Polish accessibility and responsive states"]],
-["Publish and improve",["Git and GitHub basics","Deploy with GitHub Pages or Firebase","Test, debug and improve your portfolio"]]},
-{ id:"python",category:"Technology",level:"Beginner",duration:"5 weeks",title:"Python Programming",tag:"THINK IN CODE",icon:"🐍",color:"purple",description:"Start programming with Python, solve problems and create useful small applications.",project:"Create a quiz app and a personal expense tracker.",modules:[
-["Getting started",["What programming does","Install and run Python","print(), comments and basic syntax"]],
-["Core building blocks",["Variables and data types","Input, output and type conversion","Operators and expressions"]],
-["Control flow",["if, elif and else","for and while loops","Nested logic and common mistakes"]],
-["Collections and functions",["Lists, tuples and dictionaries","Write reusable functions","String operations and modules"]],
-["Projects and debugging",["Build a command-line quiz","Read and write simple files","Debug errors and plan your next project"]]},
-{ id:"ai",category:"Technology",level:"Beginner",duration:"4 weeks",title:"AI & Generative AI Essentials",tag:"UNDERSTAND THE FUTURE",icon:"✦",color:"purple",description:"Understand machine learning, generative AI, prompting, responsible use and practical AI workflows.",project:"Design a safe AI study assistant workflow with a prompt library.",modules:[
-["AI foundations",["What AI is and is not","Machine learning vs deep learning","Where AI is used in daily life"]],
-["Generative AI",["How language models generate text","Images, audio and multimodal AI","Strengths, limitations and hallucinations"]],
-["AI tools in practice",["Use AI for research and brainstorming","Create images and improve workflows","Evaluate outputs and verify facts"]],
-["Prompt engineering",["Give context, task and constraints","Use examples and structured output","Iterate, evaluate and improve prompts"]],
-["Responsible AI",["Privacy and data safety","Bias, copyright and academic integrity","Build a personal AI-assisted workflow"]]},
-{ id:"design",category:"Creative",level:"Beginner",duration:"4 weeks",title:"Graphic Design & Canva",tag:"DESIGN WITH INTENTION",icon:"✧",color:"orange",description:"Learn visual hierarchy, typography, colour, layout and create polished social and event graphics.",project:"Create a consistent 5-piece visual campaign for an event.",modules:[
-["Design principles",["Visual hierarchy and alignment","Contrast, repetition and proximity","Balance, whitespace and composition"]],
-["Typography and colour",["Font pairing and readability","Colour theory and palettes","Build a reusable visual style"]],
-["Canva workflow",["Canvas sizes and layout grids","Images, shapes and text effects","Brand kits and reusable templates"]],
-["Create and export",["Design a social media post","Create a poster and thumbnail","Export formats and quality checks"]]},
-{ id:"video",category:"Creative",level:"Beginner",duration:"4 weeks",title:"Video Editing & Storytelling",tag:"EDIT WITH PURPOSE",icon:"▶",color:"green",description:"Learn storytelling, pacing, cuts, sound, captions, colour and export for short-form video.",project:"Produce a 30–60 second story-driven reel.",software:{desktop:["Wondershare Filmora","DaVinci Resolve","CapCut PC"],mobile:["CapCut Mobile","KwaiCut"]},modules:[
-["Story before effects",["Hook, build-up and payoff","Plan a shot list and timeline","Choose music and set the mood"]],
-["Editing fundamentals",["Import, organise and trim clips","Cuts, transitions and pacing","Use B-roll and match action"]],
-["Desktop editing tools",["Wondershare Filmora: timeline, titles and effects","DaVinci Resolve: editing, colour and Fairlight audio","CapCut PC: captions, effects and export"]],
-["Mobile editing tools",["CapCut Mobile: projects, layers and keyframes","KwaiCut: mobile editing workflow and tools","Choose the right editor for each project"]],
-["Sound and visuals",["Voice, music and sound effects","Basic colour correction","Captions, titles and readable text"]],
-["Publish professionally",["Vertical formats and safe zones","Export settings and compression","Review retention and improve the edit"]]},
-{ id:"music",category:"Creative",level:"Beginner",duration:"4 weeks",title:"Music & Audio Production",tag:"MAKE SOUND MATTER",icon:"♫",color:"green",description:"Explore rhythm, melody, arrangement, recording and beginner-friendly audio production.",project:"Create a 45-second original music cue or podcast intro.",modules:[
-["Sound basics",["Frequency, pitch and loudness","Tempo, beat and time signature","Listening and reference tracks"]],
-["Music building blocks",["Rhythm and drum patterns","Melody, scales and chords","Bass and harmonic movement"]],
-["Recording and arranging",["Microphone and room basics","Arrange intro, verse and hook","Layering and basic effects"]],
-["Mix and export",["Balance levels and panning","EQ, compression and reverb basics","Export and review your mix"]]},
-
+{id:"davinci",category:"Creative",level:"Beginner → Advanced",duration:"6 weeks",title:"DaVinci Resolve — Professional Video Editing",tag:"EDIT LIKE A PRO",icon:"🎬",color:"green",description:"Learn the full post-production workflow: editing, colour, audio, Fusion effects and professional delivery.",project:"Create a 60-second cinematic mini-film with clean cuts, colour grade, sound design and final export.",modules:[
+["Setup & editing foundations",["Install and configure DaVinci Resolve","Project settings, frame rate and media organisation","Media, Cut and Edit pages","Import, bins, timeline and source viewer","Cut, trim, ripple delete and keyboard shortcuts"]],
+["Storytelling & timeline craft",["Build a story with A-roll and B-roll","J-cuts, L-cuts and match cuts","Speed changes, retiming and smooth slow motion","Transitions, titles and lower thirds","Edit a 30-second vertical reel"]],
+["Colour correction & grading",["Scopes, exposure and white balance","Contrast, saturation and shot matching","Nodes and primary colour controls","Creative looks, LUTs and skin tones","Export a consistent cinematic grade"]],
+["Audio & Fairlight",["Dialogue cleanup and levels","Music, ambience and sound effects","EQ, compression and noise reduction","Mix for social platforms","Final audio quality check"]],
+["Fusion & motion graphics",["Fusion nodes and compositions","Text, shapes and simple animations","Tracking, masking and keyframes","Green screen and compositing basics","Create a reusable title animation"]],
+["Delivery & capstone",["Proxy workflow and performance settings","Render settings for YouTube and Reels","Quality control and file management","Complete the cinematic mini-film","Present your edit and reflect on improvements"]]}],
+{id:"capcut",category:"Creative",level:"Beginner → Advanced",duration:"5 weeks",title:"CapCut Mastery — PC + Mobile",tag:"CREATE SHORT-FORM CONTENT",icon:"✂️",color:"orange",description:"One complete CapCut pathway for desktop and phone: reels, captions, keyframes, effects, audio and exports.",project:"Produce one polished 45–60 second reel on PC and recreate the edit on mobile.",software:{desktop:["CapCut Desktop for Windows / Mac"],mobile:["CapCut for Android / iOS"]},modules:[
+["CapCut PC — workspace & basics",["Install, launch and understand the desktop workspace","Project ratio, resolution and frame rate","Import, organise and trim footage","Timeline tracks, split, ripple delete and shortcuts","Build a clean sequence with B-roll"]],
+["CapCut PC — creator tools",["Text, titles and auto captions","Transitions, effects and adjustment layers","Keyframes, masks and speed curves","Voiceover, music, sound effects and audio ducking","Colour correction and export settings"]],
+["CapCut Mobile — foundations",["Mobile interface, project setup and media import","Timeline, split, trim, crop and layers","Aspect ratio for Reels and Shorts","Text, captions, fonts and stickers","Music, voiceover and sound effects"]],
+["CapCut Mobile — advanced edits",["Keyframes and smooth motion","Speed ramping and beat sync","Background removal, overlays and masking","Colour, filters and stabilisation","Export quality, bitrate and file size"]],
+["PC + Mobile creator workflow",["Choose PC or mobile for the right job","Transfer assets and keep project files organised","Recreate a PC edit on mobile","Make a reusable editing checklist","Publish the final cross-device reel"]]}],
+{id:"kwaicut",category:"Creative",level:"Beginner",duration:"3 weeks",title:"KwaiCut — Mobile Video Editing",tag:"EDIT ON YOUR PHONE",icon:"📱",color:"green",description:"Learn KwaiCut's mobile workflow: precise cuts, speed, audio cleanup, subtitles, filters, stickers and exports.",project:"Create a 30-second mobile edit with captions, sound design, transitions and a clean export.",modules:[
+["Getting started",["Install KwaiCut and explore the interface","Create a project and choose aspect ratio","Import clips and arrange the timeline","Split, trim, crop, splice and reorder clips"]],
+["Creative editing",["Speed adjustment, reverse and smooth pacing","Add music, sound effects and voiceover","Use noise reduction for clearer dialogue","Add subtitles, text styles and animated captions"]],
+["Polish & publish",["Apply filters and adjust their intensity","Use stickers, overlays and transitions","Export in a suitable resolution and frame rate","Review quality and complete the final mobile edit"]]}],
+{id:"javascript",category:"Technology",level:"Beginner → Intermediate",duration:"6 weeks",title:"JavaScript — From Zero to Projects",tag:"BUILD INTERACTIVE WEB APPS",icon:"JS",color:"orange",description:"Learn modern JavaScript, DOM, browser APIs, async code and practical frontend projects.",project:"Build an interactive task manager with local saving, filters and responsive UI.",modules:[
+["Programming & setup",["What JavaScript does in the browser","Use browser DevTools and the console","Variables: const, let and data types","Operators, expressions and template literals"]],
+["Logic & reusable code",["Comparisons, truthy values and conditions","for, while and iteration","Functions, parameters, return values and scope","Arrow functions and callbacks"]],
+["Data structures",["Strings and useful string methods","Arrays, methods and iteration","Objects, properties and destructuring","Spread, rest and optional chaining"]],
+["DOM & browser interaction",["Select and update HTML elements","Events, forms and validation","Create and remove elements safely","LocalStorage and JSON"]],
+["Modern JavaScript",["Modules and imports","Promises and async/await","Fetch API and handling JSON","Errors, try/catch and debugging"]],
+["Build & ship",["Plan app state and UI components","Build the task manager","Persist tasks and add filters","Accessibility, responsive testing and GitHub deployment"]]}],
+{id:"python",category:"Technology",level:"Beginner → Intermediate",duration:"6 weeks",title:"Python — Programming & Automation",tag:"SOLVE REAL PROBLEMS",icon:"🐍",color:"purple",description:"Start from zero and progress through Python fundamentals, functions, files, APIs, automation and projects.",project:"Build a command-line study planner with saved tasks, deadlines and progress summaries.",modules:[
+["Python foundations",["What Python is and where it is used","Run Python in an online editor or local environment","print(), comments, variables and naming","Numbers, strings, booleans and type conversion"]],
+["Logic & repetition",["Input and output","Arithmetic, comparison and logical operators","if, elif and else","for loops, while loops and range"]],
+["Collections & functions",["Lists and list methods","Tuples, sets and dictionaries","Define functions, arguments and return values","Scope, modules and imports"]],
+["Practical Python",["String formatting and comprehensions","Read and write text files","Handle exceptions and validate input","Use pip and third-party packages safely"]],
+["Automation & APIs",["Work with paths and folders","CSV and JSON data","Make HTTP requests and use APIs","Automate a repetitive personal task"]],
+["Build & test",["Plan the study planner","Create and edit tasks","Save and reload task data","Test edge cases and document the project"]]}],
+{id:"ai",category:"Technology",level:"Beginner → Advanced",duration:"6 weeks",title:"AI Masterclass — Prompt Design & AI Workflows",tag:"THINK, PROMPT, CREATE",icon:"✦",color:"purple",description:"A practical AI masterclass covering LLM basics, prompt engineering, research, image/video workflows, automation, evaluation and responsible use.",project:"Build a personal AI study-and-creator toolkit with tested prompts, reusable workflows and a final Zeno-powered project.",modules:[
+["AI foundations",["AI, machine learning and generative AI explained","How large language models generate responses","Tokens, context windows and model limitations","Hallucinations, verification and source checking"]],
+["Prompt Designing — core mastery",["Prompt anatomy: role, task, context and output","Write clear constraints and success criteria","Zero-shot, few-shot and example-based prompting","Structured outputs: tables, JSON and checklists","Iterate, critique and improve weak prompts"]],
+["Advanced prompting & reasoning",["Prompt frameworks for research and learning","Break complex tasks into reliable steps","Compare answers and evaluate factual accuracy","Build reusable prompt templates and prompt libraries","Privacy, bias, copyright and safe AI use"]],
+["AI for study, coding & productivity",["Use AI as a tutor without copying blindly","Plan projects and create study materials","Use AI to explain, review and debug code","Research workflows and fact verification","Build a personal productivity assistant"]],
+["Creative AI workflows",["AI image prompting: subject, style and composition","Create consistent visual concepts and assets","AI video concepts, storyboards and shot lists","Voice, audio and presentation workflows","Create a complete campaign using AI-assisted tools"]],
+["Automation, agents & Zeno capstone",["Understand tools, APIs and automation basics","Design a human-in-the-loop AI workflow","Plan a safe knowledge assistant","Write test cases and evaluate AI outputs","Build and present your Zeno-powered learning assistant"]]}]
 ];
 window.ZENVORA_VIDEOS = [
-{id:"dX8396ZmSPk",courseId:"web",course:"Web Development",title:"Web Development with HTML & CSS — Full Course for Beginners",source:"freeCodeCamp.org"},
-{id:"eWRfhZUzrAc",courseId:"python",course:"Python Programming",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"},
-{id:"Llnmf5BXLBA",courseId:"design",course:"Graphic Design & Canva",title:"Canva Tutorial for Beginners — Free 2 Hour Masterclass",source:"Bring Your Own Laptop"}
-];
-window.ZENVORA_VIDEOS = [
-{id:"dX8396ZmSPk",courseId:"web",course:"Web Development",title:"Web Development with HTML & CSS — Full Course for Beginners",source:"freeCodeCamp.org"},
-{id:"eWRfhZUzrAc",courseId:"python",course:"Python Programming",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"},
-{id:"Llnmf5BXLBA",courseId:"design",course:"Graphic Design & Canva",title:"Canva Tutorial for Beginners — Free 2 Hour Masterclass",source:"Bring Your Own Laptop"},
-{id:"cZaNf2rA30k",courseId:"ai",course:"AI & Generative AI",title:"Introduction to Generative AI",source:"Google Cloud"},
-{id:"1UYjOOmzetY",courseId:"video",course:"Video Editing",title:"Filmora Step by Step Guide — Beginner Tutorial",source:"Wondershare Filmora"},
-{id:"UnjKWSlwZWM",courseId:"music",course:"Music & Audio Production",title:"Music Production for Beginners — FL Studio Course",source:"freeCodeCamp.org"}
+{id:"j8b2Jz4T1XQ",courseId:"davinci",course:"DaVinci Resolve",title:"DaVinci Resolve beginner course — official training hub",source:"Blackmagic Design",url:"https://www.blackmagicdesign.com/products/davinciresolve/training",embed:false},
+{id:"uln6nJHfU60",courseId:"capcut",course:"CapCut PC",title:"CapCut for PC & Mac — Complete Video Editing Tutorial",source:"Primal Video"},
+{id:"ONi3GO38Rxo",courseId:"capcut",course:"CapCut PC",title:"CapCut Desktop — Complete Tutorial (2024)",source:"Primal Video"},
+{id:"abFHFXJnUDU",courseId:"capcut",course:"CapCut Mobile",title:"CapCut Mobile — Complete Editing Guide",source:"Primal Video"},
+{id:"YhRfgYH_AoU",courseId:"ai",course:"Prompt Designing",title:"Prompt Engineering Full Course — Beginner to Pro",source:"The iScale"},
+{id:"cZaNf2rA30k",courseId:"ai",course:"AI Masterclass",title:"Introduction to Generative AI",source:"Google Cloud"},
+{id:"PkZNo7MFNFg",courseId:"javascript",course:"JavaScript",title:"Learn JavaScript — Full Course for Beginners",source:"freeCodeCamp.org"},
+{id:"eWRfhZUzrAc",courseId:"python",course:"Python",title:"Python for Beginners — Full Course",source:"freeCodeCamp.org"},
+{id:"mfWjUY-Ej5Y",courseId:"kwaicut",course:"KwaiCut",title:"KwaiCut Video Editing — Hindi Tutorial",source:"Byte Shubham"}
 ];
 window.ZENVORA_LESSON_TEXT = {
-"How websites work":"A website is a collection of resources delivered to a browser. The browser requests files from a server, then interprets HTML for structure, CSS for presentation and JavaScript for behaviour. Try opening Developer Tools and inspecting the Elements panel.",
-"Browsers, servers and URLs":"A URL identifies a resource. DNS helps resolve a domain to an IP address, and HTTP/HTTPS carries requests and responses. HTTPS encrypts data in transit. Activity: identify the protocol, domain and path in three URLs.",
-"Your first HTML page":"HTML uses elements to describe meaning and structure. Start with doctype, html, head and body. Add a meaningful title, one h1 and paragraphs. Practice: create a page introducing a skill you want to learn.",
-"Document structure and semantic HTML":"Use header, nav, main, section, article and footer when their meaning fits. Semantic elements help assistive technology and make code easier to understand. Avoid choosing elements only for their default appearance.",
-"Text, links, images and lists":"Use headings in a logical order, descriptive link text, meaningful image alt text and ul/ol for lists. Relative links work within a site. Practice: create a resource list with accessible links.",
-"Forms and accessible markup":"Pair labels with inputs, choose suitable input types and provide clear instructions. Required fields should be communicated, not only marked by colour. Test the form with keyboard navigation.",
-"Selectors, box model and spacing":"CSS selectors target elements. The box model consists of content, padding, border and margin. Use box-sizing:border-box for predictable sizing. Inspect computed styles to understand layout.",
-"Flexbox and CSS Grid":"Flexbox is useful for one-dimensional alignment; Grid handles rows and columns together. Practice by building a responsive card row, then switch to a two-column dashboard layout.",
-"Responsive layouts and mobile-first design":"Start with a usable narrow layout, then add breakpoints as the content needs them. Prefer flexible widths, max-width, relative units and responsive images. Test at several viewport widths.",
-"Variables, values and conditions":"JavaScript variables hold values. Use const by default and let when reassignment is needed. Conditions let programs choose paths. Practice: write a temperature category checker.",
-"Functions, arrays and objects":"Functions package reusable logic. Arrays store ordered collections; objects group named properties. Practice: store three courses in an array and write a function to print their titles.",
-"DOM events and interactive UI":"The DOM represents the page as objects. Select elements, listen for events and update text or classes. Keep user input as text unless it must be parsed. Build a button that toggles a helpful tip.",
-"Git and GitHub basics":"Git records project history in commits. A useful workflow is status, add, commit and push. Write descriptive commit messages and keep secrets out of repositories.",
-"Deploy with GitHub Pages or Firebase":"A static host serves HTML, CSS, JavaScript and assets. Check paths, browser console errors and mobile layout after deployment. Never place private API keys in frontend code.",
-"Build a command-line quiz":"Prepare five questions, accept answers, compare them safely and show a score. Keep question data separate from the logic so you can add questions easily.",
-"Give context, task and constraints":"A useful prompt explains the role or context, the task, relevant input, constraints and the expected output format. Add success criteria so the response can be evaluated.",
-"Privacy and data safety":"Do not paste passwords, private keys, OTPs, payment credentials or sensitive personal data into AI tools. Check the privacy settings and use only information you are authorised to share."
+"Project settings, frame rate and media organisation":"Choose a project resolution and frame rate before editing. Keep footage, audio, graphics and exports in clearly named folders. Match the timeline frame rate to the main footage to avoid unnecessary conversion.",
+"Prompt anatomy: role, task, context and output":"A strong prompt tells the model its role, the task, the relevant context and the exact output format. Add constraints and success criteria. Example: 'Act as a patient JavaScript tutor; explain arrays to a beginner using one analogy, one code example and three practice questions.'",
+"Variables: const, let and data types":"Use const for values that should not be reassigned and let when reassignment is needed. JavaScript has strings, numbers, booleans, undefined, null, objects and symbols. Practice by declaring a course title, lesson count and completion status.",
+"Run Python in an online editor or local environment":"You can begin in a browser-based Python editor without installing anything. Type print('Hello, Zenvora!'), run it, then change the text. Later, install Python locally and learn to run scripts from a terminal.",
+"Install and configure DaVinci Resolve":"Install Resolve from Blackmagic Design's official website. Start with a simple project, use a clear folder structure and check the project frame rate before importing footage.",
+"Create a project and choose aspect ratio":"Start a new project, import a few clips and set the canvas for the platform: 9:16 for vertical short-form, 16:9 for standard widescreen. Keep the subject inside safe margins."
 };
 window.ZENVORA_LABS = [
-["Personal portfolio","Web Development","Build a responsive profile with About, Projects and Contact sections.","Starter"],
-["Quiz application","Python","Create a quiz with score tracking, feedback and question categories.","Starter"],
-["AI prompt toolkit","AI","Create and test a reusable set of prompts for study, research and planning.","Starter"],
-["Event poster system","Graphic Design","Build a consistent poster, story and thumbnail set for one event.","Starter"],
-["Short-form video","Video Editing","Edit a 30–60 second reel with a hook, captions and clear payoff.","Starter"],
-["Digital safety audit","Cyber Safety","Audit your own privacy settings and write a practical safety checklist.","Starter"]
+["Cinematic short film","DaVinci Resolve","Edit a 60-second mini-film with a matched grade, clean dialogue and sound design.","Intermediate"],
+["Cross-device creator reel","CapCut PC + Mobile","Edit the same 45-second reel on desktop and phone; compare workflow and export quality.","Starter"],
+["KwaiCut mobile story","KwaiCut","Create a 30-second story with subtitles, noise reduction, music and clean export.","Starter"],
+["Interactive task manager","JavaScript","Build a responsive task manager with add, complete, filter and LocalStorage features.","Intermediate"],
+["Study planner CLI","Python","Build a command-line study planner that saves tasks to JSON and reports progress.","Starter"],
+["Zeno prompt toolkit","AI Masterclass","Create five reusable prompts, test them on Zeno and document before/after improvements.","Starter"]
 ];
 window.ZENVORA_CHALLENGES = [
-["7-day learning streak","Spend at least 20 focused minutes learning on seven separate days.","Consistency",50],
-["Build your first page","Create a page with a heading, image, links and responsive layout.","Web",100],
-["Explain it simply","Teach one difficult concept in 5 clear sentences.","Communication",40],
-["Design a thumbnail","Create a readable thumbnail with one clear focal point.","Design",60],
-["Prompt improvement","Rewrite a vague prompt with context, constraints and output format.","AI",60],
-["Finish a mini project","Complete and document one small project from Labs.","Project",150]
+["Editing fundamentals","Create a 20-second edit using only clean cuts, B-roll and music sync.","DaVinci / CapCut",50],
+["CapCut dual workflow","Recreate one edit on PC and mobile and compare the exports.","CapCut",80],
+["KwaiCut skill check","Create captions, add sound effects and export a vertical video.","KwaiCut",60],
+["JavaScript logic sprint","Write a function that filters a list of tasks by completion status.","JavaScript",80],
+["Python problem solver","Write a menu-driven calculator with input validation.","Python",80],
+["Prompt upgrade challenge","Turn a vague request into a structured prompt and compare both outputs in Zeno.","AI",70],
+["AI fact-check challenge","Ask an AI for five facts, verify each using trusted sources and note corrections.","AI",90],
+["Final capstone","Submit one finished project from any Academy track with a short reflection.","Capstone",150]
 ];
 window.ZENVORA_RESOURCES = [
-["MDN Web Docs","Web development reference and tutorials","https://developer.mozilla.org/en-US/docs/Learn"],
-["freeCodeCamp","Free coding lessons and projects","https://www.freecodecamp.org/learn/"],
+["Blackmagic Design Training","Official DaVinci Resolve training guides and lesson files","https://www.blackmagicdesign.com/products/davinciresolve/training"],
+["CapCut Tutorials","CapCut official learning and help resources","https://www.capcut.com/resource"],
+["KwaiCut on Google Play","Official KwaiCut app listing and feature details","https://play.google.com/store/apps/details?id=com.kwai.editor"],
+["MDN JavaScript Guide","Reference and tutorials for modern JavaScript","https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide"],
+["JavaScript practice","Free interactive coding curriculum","https://www.freecodecamp.org/learn/"],
 ["Python official tutorial","Python language fundamentals","https://docs.python.org/3/tutorial/"],
-["Canva Design School","Design fundamentals and Canva tutorials","https://www.canva.com/designschool/"],
-["Google AI learning","AI and generative AI learning resources","https://ai.google/learn/"],
-["YouTube · Web Development","HTML, CSS and JavaScript video lessons","https://www.youtube.com/results?search_query=beginner+web+development+html+css+javascript+course"],["YouTube · Python","Python beginner tutorials and projects","https://www.youtube.com/results?search_query=python+beginner+full+course+projects"],["YouTube · AI","Generative AI and prompt engineering lessons","https://www.youtube.com/results?search_query=generative+ai+prompt+engineering+beginner+course"],["YouTube · Graphic Design","Canva and graphic design fundamentals","https://www.youtube.com/results?search_query=canva+graphic+design+beginner+course"],["YouTube · Video Editing","Short-form editing and storytelling tutorials","https://www.youtube.com/results?search_query=video+editing+storytelling+beginner+course"],["YouTube · Audio","Music production basics and mixing tutorials","https://www.youtube.com/results?search_query=music+production+beginner+course"],["Blackmagic Design · DaVinci Resolve Training","Official DaVinci Resolve editing, colour and audio lessons","https://www.blackmagicdesign.com/products/davinciresolve/training"],["Wondershare Filmora Guide","Official Filmora getting-started and editing tutorials","https://filmora.wondershare.com/guide-get-started/"],["YouTube · CapCut PC","Beginner CapCut desktop editing tutorials","https://www.youtube.com/results?search_query=CapCut+PC+complete+beginner+tutorial"],["YouTube · CapCut Mobile","Beginner CapCut mobile editing tutorials","https://www.youtube.com/results?search_query=CapCut+mobile+editing+beginner+tutorial"],["YouTube · KwaiCut","KwaiCut mobile editor tutorials","https://www.youtube.com/results?search_query=KwaiCut+mobile+video+editor+tutorial"]
+["Google AI learning","AI learning resources and prompt engineering","https://ai.google/learn/"],
+["Google AI Essentials","Practical generative AI, prompting and responsible use","https://grow.google/intl/en_in/ai-essentials/"]
 ];
