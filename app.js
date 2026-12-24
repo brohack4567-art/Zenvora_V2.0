@@ -602,6 +602,8 @@ document.getElementById("paymentForm").addEventListener("submit", async event =>
       document.getElementById("paymentPhone").value
     );
     status.textContent = "Submitted. Your payment is pending admin verification; your plan is not active yet.";
+    try { await window.ZENVORA_COMPLETE_ONBOARDING?.(); } catch (onboardingError) { console.error("Could not save onboarding completion:", onboardingError); }
+    window.ZENVORA_ONBOARDING?.complete();
     document.getElementById("paymentForm").reset();
     selectedPaymentPlan = null;
     document.getElementById("paymentChoice").textContent = "Select a plan above";
@@ -678,3 +680,28 @@ window.addEventListener("zenvora-user-ready", event => {
 });
 
 function refreshMembershipGate(){const v=location.hash.replace(/^#/,"");if(["academy","labs","play"].includes(v)&&!hasActiveSubscription())renderSubscriptionLock();}window.addEventListener("focus",refreshMembershipGate);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshMembershipGate();});setInterval(refreshMembershipGate,60000);
+
+
+/* First-time learner onboarding */
+(function(){
+ const overlay=document.getElementById("firstRunOnboarding");
+ if(!overlay)return;
+ const content=document.getElementById("onboardingContent"),label=document.getElementById("onboardingStepLabel"),next=document.getElementById("onboardingNext"),back=document.getElementById("onboardingBack");
+ let step=0;
+ const courseNames=["DaVinci Resolve video editing","CapCut PC + Mobile editing","KwaiCut mobile editing","JavaScript programming","Python programming","AI & Prompt Designing fundamentals"];
+ function render(){
+  label.textContent=["WELCOME · 01 / 03","WHAT'S INCLUDED · 02 / 03","CHOOSE YOUR PASS · 03 / 03"][step];
+  back.style.visibility=step===0?"hidden":"visible";
+  if(step===0){content.innerHTML='<div class="eyebrow">WELCOME TO ZENVORA V 2.0</div><h1 id="onboardingTitle">Your next chapter <em>starts here.</em></h1><p class="onboarding-lead">A fresh space to learn useful skills, turn ideas into projects and grow at your own pace.</p><div class="onboarding-feature-row"><span>✦ Learn</span><span>⌘ Create</span><span>↗ Evolve</span></div>';next.textContent="See what's included ↗";}
+  else if(step===1){content.innerHTML='<div class="eyebrow">YOUR LEARNING ECOSYSTEM</div><h1 id="onboardingTitle">Everything you need to <em>get started.</em></h1><p class="onboarding-lead">Your membership includes access to the currently published learning library:</p><div class="onboarding-course-list">'+courseNames.map((n,i)=>'<div><span>0'+(i+1)+'</span><b>'+n+'</b></div>').join("")+'</div><div class="onboarding-includes"><span>Guided lessons</span><span>Practical assignments</span><span>Curated video resources</span><span>Zeno AI study guidance</span></div>';next.textContent="Choose your membership ↗";}
+  else{content.innerHTML='<div class="eyebrow">PICK YOUR ACCESS PERIOD</div><h1 id="onboardingTitle">Start your <em>journey.</em></h1><p class="onboarding-lead">Choose a membership. Your access begins only after the admin verifies your payment.</p><div class="onboarding-plan-list"><button type="button" data-onboard-plan="Basic"><b>Basic</b><strong>₹50</strong><small>1 month · 30 days</small></button><button type="button" data-onboard-plan="Pro"><b>Pro</b><strong>₹149</strong><small>3 months · 90 days</small></button><button type="button" data-onboard-plan="Premium"><b>Premium</b><strong>₹299</strong><small>6 months · 180 days</small></button></div><p class="onboarding-note">All plans unlock the same currently published paid learning library. Only the access duration changes.</p>';next.textContent="Continue to payment ↗";
+   content.querySelectorAll("[data-onboard-plan]").forEach(btn=>btn.addEventListener("click",()=>{content.querySelectorAll("[data-onboard-plan]").forEach(x=>x.classList.remove("selected"));btn.classList.add("selected");window.ZENVORA_ONBOARDING_PLAN=btn.dataset.onboardPlan;}));
+  }
+ }
+ function open(){step=0;window.ZENVORA_ONBOARDING_PLAN=null;render();overlay.classList.remove("hidden");document.body.classList.add("onboarding-open");}
+ function close(){overlay.classList.add("hidden");document.body.classList.remove("onboarding-open");}
+ next.addEventListener("click",()=>{if(step<2){step++;render();return;}const plan=window.ZENVORA_ONBOARDING_PLAN;if(!plan){content.querySelector(".onboarding-note").textContent="Please select a membership plan to continue.";return;}close();navigateTo("payments");const button=document.querySelector('#paymentsView .payment-select[data-plan="'+plan+'"]');button?.click();});
+ back.addEventListener("click",()=>{if(step>0){step--;render();}});
+ window.ZENVORA_ONBOARDING={open,complete:close};
+ window.addEventListener("zenvora-user-ready",event=>{if(event.detail?.isNewAccount&&!event.detail?.isAdmin)open();else close();});
+})();
