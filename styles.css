@@ -253,3 +253,20 @@
 .video-upload-progress progress{width:100%;height:10px;accent-color:var(--accent,#d97736)}
 .video-upload-controls{display:flex;flex-wrap:wrap;gap:8px}
 .video-upload-controls button{min-height:36px}
+
+/* Academy video classroom and lesson fallback cards */
+.video-library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:18px}
+.video-library-card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px;border:1px solid var(--line,rgba(0,0,0,.08));border-radius:18px;background:var(--surface,#fff)}
+.video-library-card b{font-size:.96rem;line-height:1.4}
+.video-library-card small{color:var(--muted,#777);line-height:1.4}
+.video-embed-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#111}
+.video-embed-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-embed-fallback{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:12px;background:linear-gradient(135deg,#211b18,#51402f);color:#fff;font-size:2rem}
+.video-embed-fallback span{font-size:.85rem;opacity:.85}
+.lesson-video{margin:18px 0;padding:18px}
+.lesson-video h3{margin:8px 0 14px}
+.lesson-video .resource-link{display:inline-flex;margin-top:10px}
+.lesson-content .lesson-callout{margin-top:18px}
+.lesson-content .lesson-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.course-overview .lesson-actions{margin-top:14px}
+@media(max-width:640px){.video-library-grid{grid-template-columns:1fr}.video-library-card{padding:12px}.lesson-content .lesson-actions>*{width:100%;justify-content:center}}
