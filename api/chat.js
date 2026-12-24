@@ -94,13 +94,28 @@ module.exports = async function handler(req, res) {
   if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
 
   try {
-    const upstream = await fetch(API_URL, {
+    let upstream = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(55000)
     });
-    const data = await upstream.json().catch(() => ({}));
+    let data = await upstream.json().catch(() => ({}));
+
+    // If the configured primary model is temporarily overloaded, retry this turn
+    // with Google's current fast stable Interactions model.
+    let responseModel = MODEL;
+    if (upstream.status === 503 && MODEL !== "gemini-3.8-flash") {
+      const fallbackPayload = { model: "gemini-3.8-flash", input: SYSTEM_GUIDE + context + "\\n\\nLearner message: " + message };
+      upstream = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(fallbackPayload),
+        signal: AbortSignal.timeout(55000)
+      });
+      data = await upstream.json().catch(() => ({}));
+      responseModel = "gemini-3.8-flash";
+    }
     if (!upstream.ok) {
       const providerMessage = String(data?.error?.message || "Gemini could not complete the request.").slice(0, 500);
       console.error("Gemini upstream error:", { status: upstream.status, statusText: upstream.statusText, message: providerMessage, model: MODEL });
@@ -108,7 +123,7 @@ module.exports = async function handler(req, res) {
       return send(res, status, {
         error: "Gemini API error (" + upstream.status + "): " + providerMessage,
         providerStatus: upstream.status,
-        model: MODEL
+        model: responseModel
       });
     }
     let reply = typeof data.output_text === "string" ? data.output_text.trim() : "";
@@ -122,7 +137,7 @@ module.exports = async function handler(req, res) {
     return send(res, 200, {
       reply,
       interactionId: typeof data.id === "string" ? data.id : previousInteractionId || null,
-      model: typeof data.model === "string" ? data.model : MODEL
+      model: typeof data.model === "string" ? data.model : responseModel
     });
   } catch (error) {
     const timedOut = error && (error.name === "TimeoutError" || error.name === "AbortError");
