@@ -287,3 +287,17 @@
 .nav-link:focus-visible,.mobile-menu:focus-visible,.sidebar-close:focus-visible{outline:3px solid rgba(216,145,79,.55);outline-offset:3px}
 @media(max-width:900px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.plan-grid{grid-template-columns:1fr}.plan-card{padding:18px}.plan-benefits{gap:9px}}
+
+/* Richer course-led membership comparison */
+.plan-intro{font-size:.91rem;line-height:1.55;color:var(--muted,#777);margin:10px 0 18px}
+.plan-benefit-group{margin:15px 0 5px;padding-top:12px;border-top:1px solid var(--line,rgba(0,0,0,.08))}
+.plan-benefit-group h3{font-size:.96rem;margin:0 0 10px}
+.plan-benefits{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.plan-benefits li{display:grid;grid-template-columns:16px 1fr;gap:7px;font-size:.88rem;line-height:1.45}
+.plan-benefits li span{font-weight:800;color:#c98243}
+.plan-card{padding:22px;display:flex;flex-direction:column}
+.plan-card .payment-select{width:100%;margin-top:20px}
+.plan-featured{transform:translateY(-5px);border:1px solid rgba(205,135,69,.55)}
+.plan-faq{margin:24px 0;padding:22px}
+.plan-faq p{font-size:.9rem;line-height:1.55}
+@media(max-width:620px){.plan-featured{transform:none}.plan-card{padding:18px}.plan-benefits li{font-size:.86rem}}
