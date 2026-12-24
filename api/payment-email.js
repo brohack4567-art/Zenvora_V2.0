@@ -54,9 +54,9 @@ module.exports = async function handler(req, res) {
   try { await verifyFirebaseIdToken(match[1]); }
   catch { return send(res, 403, { error: "Only the Zenvora admin can send payment approval emails." }); }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return send(res, 503, { error: "Email is not configured. Add RESEND_API_KEY and RESEND_FROM_EMAIL in Vercel, then redeploy." });
+  const gmailUser = process.env.GMAIL_USER;
+  const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+  if (!gmailUser || !gmailAppPassword) return send(res, 503, { error: "Gmail sending is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD in Vercel, then redeploy." });
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const email = typeof body.email === "string" ? body.email.trim() : "";
@@ -74,17 +74,18 @@ module.exports = async function handler(req, res) {
   const subject = "Your Zenvora " + plan + " membership is now active!";
   const html = `<!doctype html><html><body style="margin:0;background:#f5f3f8;font-family:Arial,sans-serif;color:#211b2b"><div style="max-width:620px;margin:32px auto;background:#fff;border-radius:18px;overflow:hidden"><div style="padding:30px;background:#211b2b;color:#fff"><div style="letter-spacing:3px;color:#f2b35b;font-size:13px">ZENVORA V 2.0</div><h1 style="margin:12px 0 0;font-size:28px">Payment approved. Welcome aboard!</h1></div><div style="padding:30px"><p>Hi there,</p><p>Your payment has been successfully verified by the Zenvora team. Your membership is now active.</p><div style="padding:18px;background:#f8f5fb;border-radius:12px"><p><b>Membership:</b> ${safe(plan)}</p><p><b>Amount received:</b> ₹${amount}</p><p><b>Access duration:</b> ${days} days</p><p><b>Access valid until:</b> ${safe(expiryText)}</p></div><h2 style="font-size:19px">What you can access</h2><ul><li>All currently published Academy learning tracks</li><li>Guided lessons and curated video resources</li><li>Practical assignments and project guidance</li><li>Zeno AI study guidance and study-plan support</li><li>Your learning progress and saved learning workspace</li></ul><p>Your access is available while this membership remains active. Sign in to Zenvora and continue learning.</p><p style="margin:28px 0"><a href="https://zenvorav20.vercel.app" style="display:inline-block;padding:13px 22px;background:#d98c3a;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold">Open Zenvora</a></p><p>Need help? Call or WhatsApp <b>+91 82090 84365</b>.</p><p>Keep learning. Keep creating.<br><b>Team Zenvora</b></p></div></div></body></html>`;
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [email], subject, html })
+    const nodemailer = require("nodemailer");
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user: gmailUser, pass: gmailAppPassword }
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      console.error("Resend email error:", response.status, result);
-      return send(res, 502, { error: "Email provider rejected the message. Check the verified sender address and Resend API key." });
-    }
-    return send(res, 200, { sent: true, id: result.id || null });
+    const result = await transporter.sendMail({
+      from: { name: "Zenvora", address: gmailUser },
+      to: email,
+      subject,
+      html
+    });
+    return send(res, 200, { sent: true, id: result.messageId || null });
   } catch (error) {
     console.error("Payment email error:", error);
     return send(res, 502, { error: "Could not connect to the email provider." });
