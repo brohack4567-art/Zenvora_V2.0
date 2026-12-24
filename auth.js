@@ -24,10 +24,12 @@ window.ZENVORA_GET_ID_TOKEN = () => auth.currentUser?.getIdToken() || Promise.re
 
 // Every Zeno record is stored below the authenticated user's own UID.
 window.ZENVORA_IS_ADMIN_UID = "w5RwzvSXF1VQseWRScPwnwlPRCF3";
+window.ZENVORA_SUBSCRIPTION_STORE = { async load(){ const user=auth.currentUser; if(!user)return null; const snap=await getDoc(doc(db,"subscriptions",user.uid)); if(!snap.exists())return null; return snap.data(); } };
 window.ZENVORA_PAYMENT_STORE = {
   async submit(plan, amount, utr, note, phone) {
     const user = auth.currentUser;
     if (!user) throw new Error("Please sign in again.");
+    const allowed = { Basic: 50, Pro: 149, Premium: 299 }; if (allowed[plan] !== Number(amount)) throw new Error("Invalid plan or payment amount.");
     const cleanUtr = String(utr || "").trim();
     const cleanPhone = String(phone || "").replace(/\D/g, "");
     if (!/^[0-9]{10}$/.test(cleanPhone)) throw new Error("Enter a valid 10-digit mobile number.");
@@ -52,7 +54,10 @@ window.ZENVORA_PAYMENT_STORE = {
       status, reviewedAt: serverTimestamp(), reviewedBy: user.uid
     }, { merge: true });
     if (approved) {
-      const duration = 30 * 24 * 60 * 60 * 1000;
+      const days = { Basic: 30, Pro: 90, Premium: 180 }[request.plan];
+      const expected = { Basic: 50, Pro: 149, Premium: 299 }[request.plan];
+      if (!days || request.amount !== expected) throw new Error("Plan details do not match the approved payment.");
+      const duration = days * 24 * 60 * 60 * 1000;
       const expiresAt = new Date(Date.now() + duration);
       await setDoc(doc(db, "subscriptions", request.uid), {
         uid: request.uid, plan: request.plan, amount: request.amount,
@@ -277,6 +282,7 @@ onAuthStateChanged(auth, async user => {
       gate.classList.remove("hidden");
       return;
     }
+    try { window.ZENVORA_SUBSCRIPTION = await window.ZENVORA_SUBSCRIPTION_STORE.load(); } catch (error) { console.error("Subscription read failed:", error); window.ZENVORA_SUBSCRIPTION = null; }
     gate.classList.add("hidden");
     shell.classList.remove("hidden");
     const displayName = user.displayName || user.email?.split("@")[0] || "Zenvora Learner";
@@ -287,6 +293,7 @@ onAuthStateChanged(auth, async user => {
     document.getElementById("topAvatar").textContent = initial;
     window.dispatchEvent(new CustomEvent("zenvora-user-ready", { detail: { uid: user.uid, isAdmin: user.uid === window.ZENVORA_IS_ADMIN_UID } }));
   } else {
+    window.ZENVORA_SUBSCRIPTION = null;
     window.dispatchEvent(new Event("zenvora-user-signed-out"));
     shell.classList.add("hidden");
     gate.classList.remove("hidden");
