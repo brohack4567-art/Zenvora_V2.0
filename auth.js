@@ -70,8 +70,16 @@ window.ZENVORA_CHAT_STORE = {
     const user = auth.currentUser;
     if (!user) throw new Error("Please sign in again.");
     const base = collection(db, "users", user.uid, "zeno", "messages");
-    const snapshot = await getDocs(query(base, orderBy("createdAt", "asc"), limit(200)));
-    const messages = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    // Read the user message collection without an ordered query.
+    // Sort locally so unusual timestamp values cannot block saved-chat loading.
+    const snapshot = await getDocs(base);
+    const messages = snapshot.docs
+      .map(item => ({ id: item.id, ...item.data() }))
+      .sort((a, b) => {
+        const millis = value => value && typeof value.toMillis === "function" ? value.toMillis() : 0;
+        return millis(a.createdAt) - millis(b.createdAt);
+      })
+      .slice(-200);
     const sessionSnap = await getDoc(doc(db, "users", user.uid, "zeno", "session"));
     const memorySnap = await getDoc(doc(db, "users", user.uid, "zeno", "memory"));
     return {
