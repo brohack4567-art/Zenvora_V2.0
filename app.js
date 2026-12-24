@@ -96,8 +96,44 @@ function openLesson(c,ij,button){
  document.getElementById("askLessonZeno").onclick=()=>{navigateTo("ai");chatInput.value="Help me complete this Zenvora Academy lesson. Course: "+c.title+". Module: "+c.modules[mi][0]+". Lesson: "+lesson+". Task: "+task+" Give me step-by-step instructions, a checklist and a way to verify my result.";chatInput.focus();};
 }
 
+function renderGeneric(view){
+ if(view==="academy"){renderAcademy();return;}
+ const pageData={
+  labs:["Labs","Turn your new skills into portfolio-ready work.",(window.ZENVORA_LABS||[]).map(x=>'<article class="panel"><div class="eyebrow">'+safeText(x[1])+' · '+safeText(x[3])+'</div><h3>'+safeText(x[0])+'</h3><p>'+safeText(x[2])+'</p><button class="outline-btn" data-open-ai="'+safeText(x[0])+'">Plan this project with Zeno ↗</button></article>').join("")],
+  play:["Zenvora Play","Practice, earn milestones and build consistency.",(window.ZENVORA_CHALLENGES||[]).map(x=>'<article class="panel"><div class="eyebrow">'+safeText(x[2])+' · '+x[3]+' XP</div><h3>'+safeText(x[0])+'</h3><p>'+safeText(x[1])+'</p><button class="outline-btn" data-open-ai="'+safeText(x[0])+'">Get challenge guidance ↗</button></article>').join("")],
+  connect:["Connect","A space for collaboration and shared learning.",'<article class="panel"><h3>Community features are coming soon</h3><p>For now, use Zeno to plan a collaboration, get feedback and organise your learning goals.</p><button class="primary-btn" data-go-ai>Talk to Zeno ↗</button></article>'],
+  profile:["My Profile","Your learning identity and personal progress.",'<article class="panel"><h3>Your learning progress</h3><p>Course completion is tracked on this device. Sign-in synced progress will be added when cloud progress storage is connected.</p><button class="primary-btn" data-go-academy>Continue learning ↗</button></article>'],
+  saved:["Saved items","Your saved courses and learning resources.",'<article class="panel"><h3>Saved courses</h3><div id="savedCourses"></div></article>']
+ };
+ if(view==="plans"){renderPlansPage();return;}
+ const d=pageData[view]||["Page not found","Choose a section from the navigation.",'<button class="primary-btn" data-go-home>Go to overview</button>'];
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">ZENVORA WORKSPACE</div><h1>'+d[0]+'</h1><p class="subheading">'+d[1]+'</p></div></div><div class="generic-cards">'+d[2]+'</div><footer>© 2026 ZENVORA V 2.0 <span>Learn. Build. Evolve.</span></footer>';
+ genericView.querySelectorAll("[data-open-ai]").forEach(b=>b.onclick=()=>{navigateTo("ai");chatInput.value="Help me with this Zenvora project or challenge: "+b.dataset.openAi+". Give me steps, a checklist and a way to evaluate the result.";chatInput.focus();});
+ genericView.querySelector("[data-go-ai]")?.addEventListener("click",()=>navigateTo("ai"));
+ genericView.querySelector("[data-go-academy]")?.addEventListener("click",()=>navigateTo("academy"));
+ genericView.querySelector("[data-go-home]")?.addEventListener("click",()=>navigateTo("home"));
+ if(view==="saved"){const box=document.getElementById("savedCourses"),saved=readLearning().saved||[];box.innerHTML=(window.ZENVORA_COURSES||[]).filter(x=>saved.includes("course:"+x.id)).map(courseCard).join("")||"<p>No saved courses yet. Save a course from Academy.</p>";bindCourseCards();}
+}
+function renderPlansPage(){
+ const plans=[
+  {id:"Basic",price:49,kicker:"STARTER MEMBERSHIP",tag:"Great value",benefits:["Access to all 6 Academy course tracks","All beginner lesson modules and learning checklists","Core Zeno AI tutor access for study questions","Basic prompt library and study-plan templates","Labs starter projects and weekly challenges","Save courses and track progress on this device","Community discovery and learning resources"]},
+  {id:"Pro",price:149,kicker:"CREATOR & BUILDER",tag:"Most popular",benefits:["Everything in Basic","Advanced Zeno study workflows and project guidance","Full practical task packs and project briefs","Advanced prompt-design templates and creator workflows","Expanded Labs challenges and portfolio project guides","Priority access to new Academy modules as released","Progress review templates and skill roadmaps","Downloadable project checklists and revision sheets"]},
+  {id:"Premium",price:299,kicker:"COMPLETE LEARNING PASS",tag:"Best value",benefits:["Everything in Pro","Full AI Masterclass practice pack and advanced prompt vault","Premium creator and coding project blueprints","Advanced Zeno-assisted project planning and review prompts","Complete capstone and portfolio-building frameworks","Early access to new course tracks and learning resources","Premium learning roadmaps and monthly skill missions","Expanded project, revision and productivity templates"]}
+ ];
+ genericView.innerHTML='<div class="welcome-row"><div><div class="eyebrow">ZENVORA MEMBERSHIP</div><h1>Choose your <em>next level.</em></h1><p class="subheading">Affordable monthly memberships that add structured learning resources, practice packs and guided project support.</p></div></div><div class="plan-grid">'+plans.map(p=>'<article class="panel plan-card '+(p.id==="Pro"?"plan-featured":"")+'"><div class="eyebrow">'+p.kicker+'</div><h2>'+p.id+'</h2><p class="plan-price">₹'+p.price+' <small>/ month</small></p><span class="plan-tag">'+p.tag+'</span><h3>What you get</h3><ul class="plan-benefits">'+p.benefits.map(b=>'<li>✓ '+b+'</li>').join("")+'</ul><button class="primary-btn payment-select" data-plan="'+p.id+'" data-amount="'+p.price+'">Choose '+p.id+' ↗</button></article>').join("")+'</div><p class="payment-hint">No ad-free promise is included. UPI payments are manually verified by an administrator; membership benefits activate only after approval. Features described as templates, guides or access are provided within the current Academy experience.</p><footer>© 2026 ZENVORA V 2.0 <span>Invest in your next skill.</span></footer>';
+ genericView.querySelectorAll(".payment-select").forEach(b=>b.addEventListener("click",()=>{navigateTo("payments");const target=document.querySelector('#paymentsView .payment-select[data-plan="'+b.dataset.plan+'"]');if(target)target.click();}));
+}
+
+document.addEventListener("click", event => {
+ const target=event.target instanceof Element?event.target.closest('[data-view],a[href^="#"]'):null;
+ if(!target)return;
+ const raw=target.dataset.view||target.getAttribute("href")?.slice(1);
+ if(!Object.prototype.hasOwnProperty.call(titles,raw))return;
+ event.preventDefault();
+ navigateTo(raw);
+});
 window.addEventListener("popstate", () => showView(location.hash.slice(1) || "home"));
-window.addEventListener("hashchange", () => showView(location.hash.slice(1) || "home"));
+window.addEventListener("hashchange", () => { const v=location.hash.slice(1)||"home"; if(Object.prototype.hasOwnProperty.call(titles,v)) showView(v); });
 
 const menuBtn = document.getElementById("menuBtn");
 const sidebar = document.getElementById("sidebar");
