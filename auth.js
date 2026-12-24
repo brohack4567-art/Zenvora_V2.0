@@ -64,7 +64,26 @@ window.ZENVORA_PAYMENT_STORE = {
         status: "active", startsAt: serverTimestamp(), expiresAt,
         paymentRequestId: request.id, updatedAt: serverTimestamp()
       });
+      // Send the approval email only after the subscription has been activated.
+      try {
+        const idToken = await user.getIdToken();
+        const response = await fetch(window.ZENVORA_API_BASE + "/api/payment-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
+          body: JSON.stringify({
+            email: request.email, plan: request.plan, amount: request.amount,
+            days, expiresAt: expiresAt.toISOString(), paymentRequestId: request.id
+          })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Email provider could not send the confirmation.");
+        return { emailSent: true };
+      } catch (emailError) {
+        console.error("Zenvora approval email failed:", emailError);
+        return { emailSent: false, emailError: emailError.message || "Email sending failed." };
+      }
     }
+    return { emailSent: false };
   }
 };
 
