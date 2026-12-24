@@ -71,7 +71,7 @@ window.ZENVORA_CHAT_STORE = {
     if (!user) throw new Error("Please sign in again.");
     let stage = "messages";
     try {
-      const base = collection(db, "users", user.uid, "zeno", "messages");
+      const base = collection(db, "users", user.uid, "zeno", "messages", "items");
       const snapshot = await getDocs(base);
       const messages = snapshot.docs
         .map(item => ({ id: item.id, ...item.data() }))
@@ -98,7 +98,7 @@ window.ZENVORA_CHAT_STORE = {
   },  async saveMessage(role, text) {
     const user = auth.currentUser;
     if (!user) return;
-    await addDoc(collection(db, "users", user.uid, "zeno", "messages"), {
+    await addDoc(collection(db, "users", user.uid, "zeno", "messages", "items"), {
       role, text, createdAt: serverTimestamp()
     });
   },
@@ -119,7 +119,7 @@ window.ZENVORA_CHAT_STORE = {
   async clearHistory() {
     const user = auth.currentUser;
     if (!user) return;
-    const snapshot = await getDocs(collection(db, "users", user.uid, "zeno", "messages"));
+    const snapshot = await getDocs(collection(db, "users", user.uid, "zeno", "messages", "items"));
     await Promise.all(snapshot.docs.map(item => deleteDoc(item.ref)));
     await setDoc(doc(db, "users", user.uid, "zeno", "session"), {
       interactionId: null, updatedAt: serverTimestamp()
