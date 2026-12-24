@@ -6,6 +6,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@upstash/blob": "latest"
+    "@upstash/blob": "latest",
+    "nodemailer": "^6.10.1"
   }
 }
