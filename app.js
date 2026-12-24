@@ -663,8 +663,13 @@ async function loadPaymentQueue() {
 async function decidePayment(request, approved) {
   if (!confirm((approved ? "Approve" : "Reject") + " this payment? Verify the incoming payment in your bank / UPI app first.")) return;
   try {
-    await window.ZENVORA_PAYMENT_STORE.decide(request, approved);
+    const outcome = await window.ZENVORA_PAYMENT_STORE.decide(request, approved);
     await loadPaymentQueue();
+    if (approved && outcome && outcome.emailSent) {
+      alert("Payment approved, subscription activated, and confirmation email sent to " + (request.email || "the learner") + ".");
+    } else if (approved && outcome && !outcome.emailSent) {
+      alert("Payment approved and subscription activated, but the email was not sent. " + (outcome.emailError || "Check the Resend email settings in Vercel."));
+    }
   } catch (error) { alert(error.message || "Could not update payment."); }
 }
 document.getElementById("refreshPayments").addEventListener("click", loadPaymentQueue);
