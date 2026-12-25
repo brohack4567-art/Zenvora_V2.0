@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
   const body = req.body && typeof req.body === "object" ? req.body : {};
   if (body.testMode === true) {
     const testRecipient = typeof body.testEmail === "string" ? body.testEmail.trim() : "";
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(testRecipient)) return send(res, 400, { error: "Enter a valid admin inbox email address." });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(testRecipient)) return send(res, 400, { error: "Enter a valid admin inbox email address." });
     try {
       const nodemailer = require("nodemailer");
       const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: gmailUser, pass: gmailAppPassword } });
