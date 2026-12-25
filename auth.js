@@ -21,6 +21,7 @@ isSupported().then(supported => { if (supported) getAnalytics(app); }).catch(() 
 window.ZENVORA_API_BASE = "https://zenvorav20.vercel.app";
 
 window.ZENVORA_GET_ID_TOKEN = () => auth.currentUser?.getIdToken() || Promise.resolve(null);
+window.ZENVORA_GET_ADMIN_EMAIL = () => auth.currentUser?.email || "";
 
 // Every Zeno record is stored below the authenticated user's own UID.
 window.ZENVORA_IS_ADMIN_UID = "w5RwzvSXF1VQseWRScPwnwlPRCF3";
