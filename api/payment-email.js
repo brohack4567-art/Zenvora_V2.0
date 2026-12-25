@@ -51,12 +51,31 @@ module.exports = async function handler(req, res) {
 
   const match = String(req.headers.authorization || "").match(/^Bearer (.+)$/);
   if (!match) return send(res, 401, { error: "Admin sign-in required." });
-  try { await verifyFirebaseIdToken(match[1]); }
-  catch { return send(res, 403, { error: "Only the Zenvora admin can send payment approval emails." }); }
+  let adminClaims;
+  try { adminClaims = await verifyFirebaseIdToken(match[1]); }
+  catch { return send(res, 403, { error: "Only the Zenvora admin can send payment emails." }); }
 
   const gmailUser = process.env.GMAIL_USER;
   const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
   if (!gmailUser || !gmailAppPassword) return send(res, 503, { error: "Gmail sending is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD in Vercel, then redeploy." });
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  if (body.testMode === true) {
+    const testRecipient = typeof adminClaims.email === "string" ? adminClaims.email.trim() : "";
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(testRecipient)) return send(res, 400, { error: "Admin account email is unavailable in the sign-in token." });
+    try {
+      const nodemailer = require("nodemailer");
+      const transporter = nodemailer.createTransport({ service: "gmail", auth: { user: gmailUser, pass: gmailAppPassword } });
+      const result = await transporter.sendMail({
+        from: { name: "Zenvora", address: gmailUser }, to: testRecipient,
+        subject: "Zenvora email delivery test",
+        html: "<div style='font-family:Arial,sans-serif;max-width:560px;margin:24px auto;padding:24px;border:1px solid #eee;border-radius:14px'><h2>Zenvora V 2.0 — Email Test</h2><p>This is a test email sent from the Zenvora admin panel.</p><p><b>Status:</b> Gmail SMTP connection and delivery request accepted.</p><p>No payment was made and no subscription was changed.</p><p>— Team Zenvora</p></div>"
+      });
+      return send(res, 200, { sent: true, testMode: true, recipient: testRecipient, id: result.messageId || null });
+    } catch (error) {
+      console.error("Zenvora test email error:", error);
+      return send(res, 502, { error: "Gmail could not send the test email. Check the Gmail app password and Vercel logs." });
+    }
+  }
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const email = typeof body.email === "string" ? body.email.trim() : "";
