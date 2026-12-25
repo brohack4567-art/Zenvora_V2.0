@@ -107,6 +107,16 @@
       <article class="panel plan-card"><div class="eyebrow">COMPLETE LEARNING PASS</div><h3>Premium</h3><p class="plan-price">₹299 <small>/ 6 months</small></p><ul class="plan-benefits"><li>✓ Everything in Pro</li><li>✓ 180-day access to the Academy</li><li>✓ All currently published learning tracks</li><li>✓ Practical tasks and project guidance</li></ul><button class="primary-btn payment-select" data-plan="Premium" data-amount="299">Choose Premium ↗</button></article>
     </div>
     <section class="panel payment-form-panel"><div class="eyebrow">SUBMIT PAYMENT</div><h3 id="paymentChoice">Select a plan above</h3><form id="paymentForm" class="payment-form"><label>Plan<input id="paymentPlan" readonly placeholder="Choose a plan"></label><label>Amount (₹)<input id="paymentAmount" readonly placeholder="—"></label><label>Your mobile number<input id="paymentPhone" type="tel" inputmode="numeric" autocomplete="tel" required minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit contact number"></label><button class="primary-btn" id="payViaUpi" type="button">Pay ₹— via UPI ↗</button><p class="payment-hint">This opens an installed UPI app with the amount and receiver pre-filled. Complete the payment there, then return here and submit. No UPI PIN is entered on Zenvora.</p><label>Optional UTR / transaction reference<input id="paymentUtr" maxlength="40" placeholder="Optional — add if available"></label><label>Optional note<input id="paymentNote" maxlength="160" placeholder="Any extra details"></label><button class="primary-btn" type="submit">Submit for verification ↗</button><p id="paymentStatus" role="status"></p></form></section>
+    <section class="panel payment-admin-panel hidden" id="paymentTestPanel" style="border:1px dashed var(--accent,#d97736)">
+      <div class="eyebrow">ADMIN ONLY · SANDBOX</div><h3>UPI Payment Test Mode</h3>
+      <p>This is a simulation only. No UPI app opens, no money moves, no real payment request is created, and no subscription is activated.</p>
+      <label>Test plan<select id="paymentTestPlan"><option value="Basic">Basic · ₹50</option><option value="Pro">Pro · ₹149</option><option value="Premium">Premium · ₹299</option></select></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="primary-btn" id="simulateUpiSuccess" type="button">Simulate UPI Success</button>
+        <button class="outline-btn" id="simulateUpiFailure" type="button">Simulate UPI Failure</button>
+      </div>
+      <p id="paymentTestStatus" role="status" aria-live="polite">Choose a scenario to run a sandbox test.</p>
+    </section>
     <section class="panel payment-admin-panel hidden" id="paymentAdmin"><div class="panel-heading"><div><div class="eyebrow">ADMIN ONLY</div><h3>Payment verification queue</h3></div><button class="outline-btn" id="refreshPayments" type="button">Refresh</button></div><div id="paymentQueue"><p>Loading requests…</p></div></section>
     <footer>© 2026 ZENVORA V 2.0 <span>Designed to help you evolve.</span></footer>
   </section>
