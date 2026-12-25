@@ -610,7 +610,7 @@ document.getElementById("payViaUpi")?.addEventListener("click", () => {
     try {
       const token=await window.ZENVORA_GET_ID_TOKEN?.();
       if(!token) throw new Error("Admin session expired. Sign in again.");
-      const response=await fetch(window.ZENVORA_API_BASE+"/api/payment-email",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({testMode:true})});
+      const response=await fetch(window.ZENVORA_API_BASE+"/api/payment-email",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({testMode:true,testEmail:window.ZENVORA_GET_ADMIN_EMAIL?.()||""})});
       const responseText=await response.text();
       let result;
       try { result=JSON.parse(responseText); }
