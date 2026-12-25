@@ -116,7 +116,7 @@
         <button class="outline-btn" id="simulateUpiFailure" type="button">Simulate UPI Failure</button>
       </div>
       <p id="paymentTestStatus" role="status" aria-live="polite">Choose a scenario to run a sandbox test.</p>
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#ddd)"><button class="outline-btn" id="sendAdminTestEmail" type="button">Send Test Email to Admin Inbox</button><p id="testEmailStatus" role="status" aria-live="polite">Sends a real test email to the signed-in admin email. No payment or subscription is involved.</p></div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#ddd)"><label for="adminTestEmailAddress">Test recipient email address</label><input id="adminTestEmailAddress" type="email" value="brohack4567@gmail.com" placeholder="you@example.com" autocomplete="email" style="width:100%;margin:8px 0 12px"><button class="outline-btn" id="sendAdminTestEmail" type="button">Send Test Email</button><p id="testEmailStatus" role="status" aria-live="polite">A real test email will be sent to the address above. No payment or subscription is involved.</p></div>
     </section>
     <section class="panel payment-admin-panel hidden" id="paymentAdmin"><div class="panel-heading"><div><div class="eyebrow">ADMIN ONLY</div><h3>Payment verification queue</h3></div><button class="outline-btn" id="refreshPayments" type="button">Refresh</button></div><div id="paymentQueue"><p>Loading requests…</p></div></section>
     <footer>© 2026 ZENVORA V 2.0 <span>Designed to help you evolve.</span></footer>
