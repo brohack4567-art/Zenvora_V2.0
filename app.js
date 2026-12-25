@@ -579,13 +579,27 @@ document.querySelectorAll(".payment-select").forEach(button => {
 document.getElementById("payViaUpi")?.addEventListener("click", () => {
   const status = document.getElementById("paymentStatus");
   if (!selectedPaymentPlan) { status.textContent = "Choose a plan first."; return; }
-  const upiLink = "upi://pay?pa=" + encodeURIComponent(ZENVORA_UPI_ID)
+  const params = "pa=" + encodeURIComponent(ZENVORA_UPI_ID)
     + "&pn=" + encodeURIComponent("Zenvora")
     + "&am=" + encodeURIComponent(selectedPaymentPlan.amount.toFixed(2))
     + "&tn=" + encodeURIComponent("Zenvora " + selectedPaymentPlan.plan + " membership")
     + "&cu=INR";
-  status.textContent = "Opening your UPI app… After paying, return to Zenvora and submit the request.";
-  window.location.href = upiLink;
+  const upiLink = "upi://pay?" + params;
+  const androidIntent = "intent://pay?" + params + "#Intent;scheme=upi;end";
+  status.textContent = "Opening UPI app chooser… If it does not open, use the QR code or copy the UPI ID below.";
+  // Android Chrome resolves the generic intent to any installed UPI app.
+  // Try a new browsing context first; retain a direct UPI-scheme fallback.
+  const opened = window.open(androidIntent, "_blank");
+  if (!opened) {
+    const link = document.createElement("a");
+    link.href = upiLink; link.target = "_self"; link.rel = "noopener";
+    document.body.appendChild(link); link.click(); link.remove();
+  }
+  window.setTimeout(() => {
+    if (document.visibilityState === "visible" && status.textContent.startsWith("Opening UPI app")) {
+      status.textContent = "UPI app did not open? Scan the QR code with any UPI app, or copy UPI ID: " + ZENVORA_UPI_ID;
+    }
+  }, 2200);
 });
 /* Admin-only UPI sandbox simulation. It never writes payment or subscription records. */
 (function initPaymentSandbox(){
