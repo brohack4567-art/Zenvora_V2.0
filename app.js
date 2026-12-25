@@ -611,7 +611,10 @@ document.getElementById("payViaUpi")?.addEventListener("click", () => {
       const token=await window.ZENVORA_GET_ID_TOKEN?.();
       if(!token) throw new Error("Admin session expired. Sign in again.");
       const response=await fetch(window.ZENVORA_API_BASE+"/api/payment-email",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({testMode:true})});
-      const result=await response.json();
+      const responseText=await response.text();
+      let result;
+      try { result=JSON.parse(responseText); }
+      catch { throw new Error("Email API returned a server error ("+response.status+"). Check Vercel function logs."); }
       if(!response.ok||!result.sent) throw new Error(result.error||"Email send failed.");
       emailStatus.textContent="✓ Test email sent to "+result.recipient+". Check Inbox, Spam and Promotions.";
     } catch(error) { emailStatus.textContent="✕ "+(error.message||"Could not send test email."); }
