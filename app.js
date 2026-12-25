@@ -603,6 +603,20 @@ document.getElementById("payViaUpi")?.addEventListener("click", () => {
     status.textContent="✓ SIMULATED SUCCESS · "+plan+" · ₹"+amounts[plan]+" · Ref: "+ref+". Sandbox only: no real payment request or subscription was created.";
     status.dataset.result="success";
   });
+  document.getElementById("sendAdminTestEmail")?.addEventListener("click",async()=>{
+    const emailStatus=document.getElementById("testEmailStatus");
+    if(window.ZENVORA_IS_ADMIN!==true){emailStatus.textContent="Admin access required.";return;}
+    const button=document.getElementById("sendAdminTestEmail"); button.disabled=true; emailStatus.textContent="Sending test email…";
+    try {
+      const token=await window.ZENVORA_GET_ID_TOKEN?.();
+      if(!token) throw new Error("Admin session expired. Sign in again.");
+      const response=await fetch(window.ZENVORA_API_BASE+"/api/payment-email",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({testMode:true})});
+      const result=await response.json();
+      if(!response.ok||!result.sent) throw new Error(result.error||"Email send failed.");
+      emailStatus.textContent="✓ Test email sent to "+result.recipient+". Check Inbox, Spam and Promotions.";
+    } catch(error) { emailStatus.textContent="✕ "+(error.message||"Could not send test email."); }
+    finally {button.disabled=false;}
+  });
   document.getElementById("simulateUpiFailure")?.addEventListener("click",()=>{
     if(window.ZENVORA_IS_ADMIN!==true){status.textContent="Admin access required.";return;}
     const plan=planSelect.value, amounts={Basic:50,Pro:149,Premium:299};
