@@ -77,7 +77,6 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const plan = String(body.plan || "");
   const amount = Number(body.amount);
