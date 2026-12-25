@@ -587,6 +587,29 @@ document.getElementById("payViaUpi")?.addEventListener("click", () => {
   status.textContent = "Opening your UPI app… After paying, return to Zenvora and submit the request.";
   window.location.href = upiLink;
 });
+/* Admin-only UPI sandbox simulation. It never writes payment or subscription records. */
+(function initPaymentSandbox(){
+  const panel=document.getElementById("paymentTestPanel");
+  const status=document.getElementById("paymentTestStatus");
+  const planSelect=document.getElementById("paymentTestPlan");
+  if(!panel||!status||!planSelect)return;
+  const reveal=()=>{panel.classList.toggle("hidden",window.ZENVORA_IS_ADMIN!==true);};
+  reveal();
+  window.addEventListener("zenvora-user-ready",reveal);
+  document.getElementById("simulateUpiSuccess")?.addEventListener("click",()=>{
+    if(window.ZENVORA_IS_ADMIN!==true){status.textContent="Admin access required.";return;}
+    const plan=planSelect.value, amounts={Basic:50,Pro:149,Premium:299};
+    const ref="TEST-UPI-SUCCESS-"+Date.now().toString(36).toUpperCase();
+    status.textContent="✓ SIMULATED SUCCESS · "+plan+" · ₹"+amounts[plan]+" · Ref: "+ref+". Sandbox only: no real payment request or subscription was created.";
+    status.dataset.result="success";
+  });
+  document.getElementById("simulateUpiFailure")?.addEventListener("click",()=>{
+    if(window.ZENVORA_IS_ADMIN!==true){status.textContent="Admin access required.";return;}
+    const plan=planSelect.value, amounts={Basic:50,Pro:149,Premium:299};
+    status.textContent="✕ SIMULATED FAILURE · "+plan+" · ₹"+amounts[plan]+" · Reason: Payment declined / cancelled. Sandbox only: no real payment request or subscription was created.";
+    status.dataset.result="failure";
+  });
+})();
 document.getElementById("paymentForm").addEventListener("submit", async event => {
   event.preventDefault();
   const status = document.getElementById("paymentStatus");
