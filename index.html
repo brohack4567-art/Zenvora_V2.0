@@ -119,6 +119,19 @@
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#ddd)"><button class="outline-btn" id="sendAdminTestEmail" type="button">Send Test Email to Admin Inbox</button><p id="testEmailStatus" role="status" aria-live="polite">Sends automatically to the configured admin Gmail inbox. No payment or subscription is involved.</p></div>
     </section>
     <section class="panel payment-admin-panel hidden" id="paymentAdmin"><div class="panel-heading"><div><div class="eyebrow">ADMIN ONLY</div><h3>Payment verification queue</h3></div><button class="outline-btn" id="refreshPayments" type="button">Refresh</button></div><div id="paymentQueue"><p>Loading requests…</p></div></section>
+    <section class="panel payment-admin-panel hidden" id="adminAccountManager">
+      <div class="panel-heading"><div><div class="eyebrow">ADMIN CONTROL ROOM</div><h3>Account & Membership Manager</h3><p>Search accounts, review member data and manage the three published plans.</p></div><button class="outline-btn" id="refreshAdminAccounts" type="button">Refresh accounts</button></div>
+      <div class="stats-grid" id="adminAccountStats">
+        <article class="stat-card"><strong id="adminTotalAccounts">—</strong><p>Total accounts</p></article>
+        <article class="stat-card"><strong id="adminActiveMembers">—</strong><p>Active memberships</p></article>
+        <article class="stat-card"><strong id="adminExpiredMembers">—</strong><p>Expired / revoked</p></article>
+        <article class="stat-card"><strong id="adminPendingPayments">—</strong><p>Pending payments</p></article>
+      </div>
+      <label for="adminAccountSearch">Find account by name, email or UID</label>
+      <input id="adminAccountSearch" type="search" placeholder="Search members…" autocomplete="off">
+      <div id="adminAccountsList"><p>Loading accounts…</p></div>
+      <div id="adminAccountDetails" class="panel hidden" aria-live="polite"></div>
+    </section>
     <footer>© 2026 ZENVORA V 2.0 <span>Designed to help you evolve.</span></footer>
   </section>
   <section class="page hidden" id="aiView">
