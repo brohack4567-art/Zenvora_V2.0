@@ -9,14 +9,13 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());\n      allow create, update, delete: if signedIn() && request.auth.uid == userId;
-      match /adminMembershipLogs/{logId} {\n      allow read: if isAdmin();\n      allow create: if isAdmin() && request.resource.data.adminUid == request.auth.uid;\n      allow update, delete: if false;\n    }\n\n    match /{document=**} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update, delete: if signedIn() && request.auth.uid == userId;
+      match /{document=**} {
         allow read, write: if signedIn() && request.auth.uid == userId;
       }
     }
 
-    // Customers can create their own pending request. Only the fixed admin UID
-    // can read the full queue or change a request after submission.
     match /paymentRequests/{requestId} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
@@ -32,11 +31,15 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Subscription records can only be written by the admin; users can read
-    // their own subscription state.
     match /subscriptions/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
       allow create, update, delete: if isAdmin();
+    }
+
+    match /adminMembershipLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.adminUid == request.auth.uid;
+      allow update, delete: if false;
     }
 
     match /{document=**} {
