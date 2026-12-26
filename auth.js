@@ -31,8 +31,8 @@ window.ZENVORA_ADMIN_ACCOUNTS = {
     const user = auth.currentUser;
     if (!user || user.uid !== window.ZENVORA_IS_ADMIN_UID) throw new Error("Admin access required.");
     const [usersSnap, subsSnap, paymentsSnap] = await Promise.all([
-      getDocs(query(collection(db, "users"), limit(500))),
-      getDocs(query(collection(db, "subscriptions"), limit(500))),
+      getDocs(collection(db, "users")),
+      getDocs(collection(db, "subscriptions")),
       getDocs(query(collection(db, "paymentRequests"), orderBy("submittedAt", "desc"), limit(500)))
     ]);
     const subscriptions = new Map(subsSnap.docs.map(item => [item.id, item.data()]));
