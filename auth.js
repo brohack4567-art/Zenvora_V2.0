@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-analytics.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc, query, orderBy, limit, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp, collection, addDoc, query, orderBy, limit, getDocs, deleteDoc, where } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCejylAVKT6cZHP7N03Cr4CYA8YVrbhg0Q",
@@ -26,6 +26,53 @@ window.ZENVORA_GET_ADMIN_EMAIL = () => auth.currentUser?.email || "";
 // Every Zeno record is stored below the authenticated user's own UID.
 window.ZENVORA_IS_ADMIN_UID = "w5RwzvSXF1VQseWRScPwnwlPRCF3";
 window.ZENVORA_SUBSCRIPTION_STORE = { async load(){ const user=auth.currentUser; if(!user)return null; const snap=await getDoc(doc(db,"subscriptions",user.uid)); if(!snap.exists())return null; return snap.data(); } };
+window.ZENVORA_ADMIN_ACCOUNTS = {
+  async list() {
+    const user = auth.currentUser;
+    if (!user || user.uid !== window.ZENVORA_IS_ADMIN_UID) throw new Error("Admin access required.");
+    const [usersSnap, subsSnap, paymentsSnap] = await Promise.all([
+      getDocs(query(collection(db, "users"), limit(500))),
+      getDocs(query(collection(db, "subscriptions"), limit(500))),
+      getDocs(query(collection(db, "paymentRequests"), orderBy("submittedAt", "desc"), limit(500)))
+    ]);
+    const subscriptions = new Map(subsSnap.docs.map(item => [item.id, item.data()]));
+    const payments = paymentsSnap.docs.map(item => ({ id: item.id, ...item.data() }));
+    return usersSnap.docs.map(item => {
+      const data = item.data();
+      return { uid: item.id, ...data, subscription: subscriptions.get(item.id) || null,
+        payments: payments.filter(payment => payment.uid === item.id) };
+    }).sort((a,b) => {
+      const at = a.createdAt?.toMillis?.() || 0, bt = b.createdAt?.toMillis?.() || 0;
+      return bt - at;
+    });
+  },
+  async grant(uid, plan) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== window.ZENVORA_IS_ADMIN_UID) throw new Error("Admin access required.");
+    const plans = { Basic:{amount:50,days:30}, Pro:{amount:149,days:90}, Premium:{amount:299,days:180} };
+    const selected = plans[plan];
+    if (!selected || typeof uid !== "string" || !uid.trim() || uid === window.ZENVORA_IS_ADMIN_UID) throw new Error("Choose a valid member and plan.");
+    const ref = doc(db, "subscriptions", uid);
+    const current = await getDoc(ref);
+    const currentData = current.exists() ? current.data() : {};
+    const currentExpiry = currentData.expiresAt?.toDate?.() || (currentData.expiresAt ? new Date(currentData.expiresAt) : null);
+    const starts = currentData.status === "active" && currentExpiry && currentExpiry > new Date() ? currentExpiry : new Date();
+    const expiresAt = new Date(starts.getTime() + selected.days * 86400000);
+    await setDoc(ref, { uid, plan, amount:selected.amount, status:"active", startsAt:serverTimestamp(),
+      expiresAt, grantedBy:user.uid, grantType:"admin_manual", updatedAt:serverTimestamp() });
+    await addDoc(collection(db,"adminMembershipLogs"), { uid, plan, amount:selected.amount,
+      days:selected.days, action:"granted", adminUid:user.uid, createdAt:serverTimestamp() });
+    return { plan, expiresAt };
+  },
+  async revoke(uid) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== window.ZENVORA_IS_ADMIN_UID) throw new Error("Admin access required.");
+    if (typeof uid !== "string" || !uid.trim() || uid === window.ZENVORA_IS_ADMIN_UID) throw new Error("Choose a valid member.");
+    await setDoc(doc(db,"subscriptions",uid), { uid, status:"revoked", revokedAt:serverTimestamp(),
+      revokedBy:user.uid, updatedAt:serverTimestamp() }, { merge:true });
+    await addDoc(collection(db,"adminMembershipLogs"), { uid, action:"revoked", adminUid:user.uid, createdAt:serverTimestamp() });
+  }
+};
 window.ZENVORA_PAYMENT_STORE = {
   async submit(plan, amount, utr, note, phone) {
     const user = auth.currentUser;
