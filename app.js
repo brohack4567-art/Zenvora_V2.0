@@ -672,6 +672,76 @@ function makeQueueText(value) {
   el.textContent = String(value ?? "—");
   return el;
 }
+let adminAccountCache = [];
+function adminDate(value) {
+  const date = value?.toDate?.() || (value ? new Date(value) : null);
+  return date && Number.isFinite(date.getTime()) ? date.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}) : "—";
+}
+function renderAdminAccounts() {
+  const host = document.getElementById("adminAccountsList");
+  if (!host) return;
+  const term = (document.getElementById("adminAccountSearch")?.value || "").trim().toLowerCase();
+  const filtered = adminAccountCache.filter(account =>
+    [account.displayName,account.email,account.uid].some(value => String(value || "").toLowerCase().includes(term)));
+  host.replaceChildren();
+  if (!filtered.length) { host.textContent = term ? "No matching accounts." : "No registered accounts found."; return; }
+  const table = document.createElement("div"); table.className = "admin-account-list";
+  filtered.forEach(account => {
+    const sub = account.subscription || {};
+    const expiry = sub.expiresAt?.toDate?.() || (sub.expiresAt ? new Date(sub.expiresAt) : null);
+    const active = sub.status === "active" && expiry && expiry > new Date();
+    const row = document.createElement("article"); row.className = "panel";
+    const title = document.createElement("h3"); title.textContent = account.displayName || account.email || "Zenvora member";
+    const meta = document.createElement("p"); meta.textContent = (account.email || "No email") + " · UID: " + account.uid;
+    const status = document.createElement("p"); status.textContent = active ? sub.plan + " · Active until " + adminDate(sub.expiresAt) : (sub.status === "revoked" ? "Membership revoked" : sub.status === "active" ? "Membership expired" : "No active membership");
+    const actions = document.createElement("div"); actions.className = "admin-account-actions";
+    const details = document.createElement("button"); details.type="button"; details.className="outline-btn"; details.textContent="View details"; details.addEventListener("click",()=>showAdminAccountDetails(account.uid));
+    const plan = document.createElement("select"); plan.setAttribute("aria-label","Membership plan for "+(account.email||account.uid));
+    [["Basic","Basic · ₹50 / 30 days"],["Pro","Pro · ₹149 / 90 days"],["Premium","Premium · ₹299 / 180 days"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;plan.appendChild(option);});
+    const grant = document.createElement("button"); grant.type="button"; grant.className="primary-btn"; grant.textContent="Grant plan";
+    grant.addEventListener("click",async()=>{if(!confirm("Grant "+plan.value+" membership to "+(account.email||account.uid)+"?"))return;grant.disabled=true;try{const result=await window.ZENVORA_ADMIN_ACCOUNTS.grant(account.uid,plan.value);alert(plan.value+" activated until "+adminDate(result.expiresAt));await loadAdminAccounts();}catch(error){alert(error.message||"Could not grant membership.");}finally{grant.disabled=false;}});
+    const revoke = document.createElement("button"); revoke.type="button"; revoke.className="outline-btn"; revoke.textContent="Revoke";
+    revoke.addEventListener("click",async()=>{if(!confirm("Revoke this member's active access?"))return;revoke.disabled=true;try{await window.ZENVORA_ADMIN_ACCOUNTS.revoke(account.uid);alert("Membership access revoked.");await loadAdminAccounts();}catch(error){alert(error.message||"Could not revoke membership.");}finally{revoke.disabled=false;}});
+    actions.append(details,plan,grant,revoke); row.append(title,meta,status,actions); table.appendChild(row);
+  });
+  host.appendChild(table);
+}
+function showAdminAccountDetails(uid) {
+  const account = adminAccountCache.find(item=>item.uid===uid); const panel=document.getElementById("adminAccountDetails");
+  if(!account||!panel)return;
+  panel.classList.remove("hidden"); panel.replaceChildren();
+  const heading=document.createElement("h3");heading.textContent="Account details";
+  const lines=[
+    ["Name",account.displayName],["Email",account.email],["UID",account.uid],
+    ["Created",adminDate(account.createdAt)],["Last login",adminDate(account.lastLoginAt)],
+    ["Workspace status",account.workspaceStatus],["Learning progress",JSON.stringify(account.progress||{})],
+    ["Membership",account.subscription?.plan||"None"],["Membership status",account.subscription?.status||"None"],
+    ["Valid until",adminDate(account.subscription?.expiresAt)]
+  ];
+  panel.appendChild(heading);
+  lines.forEach(([label,value])=>{const p=document.createElement("p");p.textContent=label+": "+(value===undefined||value===null||value===""?"—":String(value));panel.appendChild(p);});
+  const history=document.createElement("h4");history.textContent="Payment history";panel.appendChild(history);
+  if(!account.payments.length){const p=document.createElement("p");p.textContent="No payment requests recorded.";panel.appendChild(p);}
+  account.payments.forEach(payment=>{const p=document.createElement("p");p.textContent=payment.plan+" · ₹"+payment.amount+" · "+payment.status+" · "+adminDate(payment.submittedAt)+(payment.utr?" · UTR "+payment.utr:"");panel.appendChild(p);});
+}
+async function loadAdminAccounts() {
+  const host=document.getElementById("adminAccountsList"); if(!host)return;
+  host.textContent="Loading accounts…";
+  try{
+    adminAccountCache=await window.ZENVORA_ADMIN_ACCOUNTS.list();
+    const now=Date.now();
+    const active=adminAccountCache.filter(a=>a.subscription?.status==="active"&&(a.subscription.expiresAt?.toMillis?.()||new Date(a.subscription.expiresAt||0).getTime())>now).length;
+    const expired=adminAccountCache.filter(a=>a.subscription&&(a.subscription.status!=="active"||(a.subscription.expiresAt?.toMillis?.()||new Date(a.subscription.expiresAt||0).getTime())<=now)).length;
+    const pending=adminAccountCache.reduce((sum,a)=>sum+a.payments.filter(p=>p.status==="pending").length,0);
+    document.getElementById("adminTotalAccounts").textContent=adminAccountCache.length;
+    document.getElementById("adminActiveMembers").textContent=active;
+    document.getElementById("adminExpiredMembers").textContent=expired;
+    document.getElementById("adminPendingPayments").textContent=pending;
+    renderAdminAccounts();
+  }catch(error){host.textContent="Could not load account data: "+(error.message||"Unknown error");}
+}
+document.getElementById("refreshAdminAccounts")?.addEventListener("click",loadAdminAccounts);
+document.getElementById("adminAccountSearch")?.addEventListener("input",renderAdminAccounts);
 async function loadPaymentQueue() {
   const queue = document.getElementById("paymentQueue");
   queue.replaceChildren(makeQueueText("Loading…"));
@@ -732,7 +802,7 @@ window.addEventListener("zenvora-user-ready", event => {
   const isAdmin = Boolean(event.detail && event.detail.isAdmin);
   const roleBadge = document.getElementById("roleBadge");
   if (roleBadge) { roleBadge.textContent = isAdmin ? "ADMIN" : "MEMBER"; roleBadge.classList.remove("hidden"); roleBadge.classList.toggle("admin", isAdmin); }
-  document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);
+  document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);\n  document.getElementById("adminAccountManager")?.classList.toggle("hidden", !isAdmin);\n  if (isAdmin) loadAdminAccounts();
   const adminLink = document.querySelector('[data-view="payments"]');
   if (adminLink) adminLink.querySelector(".nav-icon").textContent = isAdmin ? "₹" : "₹";
   if (isAdmin && !paymentsView.classList.contains("hidden")) loadPaymentQueue();
