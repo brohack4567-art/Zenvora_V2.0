@@ -9,8 +9,8 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read, create, update, delete: if signedIn() && request.auth.uid == userId;
-      match /{document=**} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());\n      allow create, update, delete: if signedIn() && request.auth.uid == userId;
+      match /adminMembershipLogs/{logId} {\n      allow read: if isAdmin();\n      allow create: if isAdmin() && request.resource.data.adminUid == request.auth.uid;\n      allow update, delete: if false;\n    }\n\n    match /{document=**} {
         allow read, write: if signedIn() && request.auth.uid == userId;
       }
     }
