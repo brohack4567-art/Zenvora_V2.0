@@ -802,7 +802,9 @@ window.addEventListener("zenvora-user-ready", event => {
   const isAdmin = Boolean(event.detail && event.detail.isAdmin);
   const roleBadge = document.getElementById("roleBadge");
   if (roleBadge) { roleBadge.textContent = isAdmin ? "ADMIN" : "MEMBER"; roleBadge.classList.remove("hidden"); roleBadge.classList.toggle("admin", isAdmin); }
-  document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);\n  document.getElementById("adminAccountManager")?.classList.toggle("hidden", !isAdmin);\n  if (isAdmin) loadAdminAccounts();
+  document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);
+  document.getElementById("adminAccountManager")?.classList.toggle("hidden", !isAdmin);
+  if (isAdmin) loadAdminAccounts();
   const adminLink = document.querySelector('[data-view="payments"]');
   if (adminLink) adminLink.querySelector(".nav-icon").textContent = isAdmin ? "₹" : "₹";
   if (isAdmin && !paymentsView.classList.contains("hidden")) loadPaymentQueue();
