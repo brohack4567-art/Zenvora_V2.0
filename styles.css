@@ -657,3 +657,9 @@ button:focus-visible,a:focus-visible{outline-color:#ffd078}
  .hero-card,.generic-banner{background-size:150% 150%;animation:zenvoraWarmGlow 16s ease-in-out infinite alternate}
  @keyframes zenvoraWarmGlow{from{background-position:0% 40%}to{background-position:100% 60%}}
 }
+
+/* ZV20 logo asset */
+.brand-mark-image{display:block;width:68px;height:42px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 5px 12px rgba(255,160,70,.2))}
+.auth-brand .brand-mark-image{width:76px;height:48px}
+.onboarding-top .brand-mark-image{width:58px;height:38px}
+@media(max-width:760px){.brand-mark-image{width:58px;height:38px}}
