@@ -306,3 +306,106 @@
 
 /* First-time onboarding journey */
 .onboarding-overlay{position:fixed;inset:0;z-index:50;background:rgba(25,20,18,.58);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;overflow:auto}.onboarding-overlay.hidden{display:none}.onboarding-card{width:min(720px,100%);max-height:min(92vh,900px);overflow:auto;background:#fffdfa;border:1px solid #f2e5d8;border-radius:24px;padding:clamp(22px,5vw,44px);box-shadow:0 30px 100px #17101835}.onboarding-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}.onboarding-step,.onboarding-foot,.onboarding-note{font-size:10px;letter-spacing:1.5px;color:#a69a91;font-weight:700}.onboarding-card h1{font:800 clamp(30px,5vw,48px)/1.12 Manrope,sans-serif;letter-spacing:-1.8px;margin:14px 0}.onboarding-card h1 em{color:#e27b43;font-style:normal}.onboarding-lead{font-size:15px;line-height:1.8;color:#77717a;max-width:560px}.onboarding-feature-row,.onboarding-includes{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0}.onboarding-feature-row span,.onboarding-includes span{padding:10px 14px;background:#fff2e8;border:1px solid #f5e3d5;border-radius:30px;color:#a65d35;font-size:11px;font-weight:700}.onboarding-course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0}.onboarding-course-list div{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #f0eae5;border-radius:12px;background:#fff}.onboarding-course-list span{color:#e17b42;font-size:10px;font-weight:800}.onboarding-course-list b{font-size:12px}.onboarding-plan-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:25px 0}.onboarding-plan-list button{display:grid;text-align:left;gap:7px;padding:17px 14px;border:1px solid #eee4dc;background:#fff;border-radius:14px;cursor:pointer;color:#27232a}.onboarding-plan-list button.selected{border:2px solid #e47b43;background:#fff6ef}.onboarding-plan-list b{font-size:13px}.onboarding-plan-list strong{font:800 27px Manrope;color:#df7840}.onboarding-plan-list small{font-size:10px;color:#8d8580}.onboarding-actions{display:flex;justify-content:space-between;gap:12px;margin-top:28px}.onboarding-foot{text-align:center;margin:20px 0 0;letter-spacing:.5px}.onboarding-note{letter-spacing:0;font-weight:500;line-height:1.6}.onboarding-open{overflow:hidden}@media(max-width:560px){.onboarding-course-list{grid-template-columns:1fr}.onboarding-plan-list{grid-template-columns:1fr}.onboarding-plan-list button{grid-template-columns:1fr auto;align-items:center}.onboarding-plan-list small{grid-column:1/-1}.onboarding-card{border-radius:18px}}
+
+
+/* Payment centre: readable, premium membership cards */
+#paymentsView #paymentPlans.generic-cards{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:clamp(16px,2vw,26px);
+  margin:30px 0;
+}
+#paymentsView .plan-card{
+  box-sizing:border-box;
+  min-width:0;
+  height:100%;
+  padding:clamp(22px,2.2vw,32px);
+  border:1px solid #eee5dc;
+  border-radius:22px;
+  background:linear-gradient(155deg,#fff 0%,#fffaf5 100%);
+  box-shadow:0 12px 35px rgba(49,35,25,.055);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+#paymentsView .plan-card:hover{
+  transform:translateY(-5px);
+  border-color:#e7b27f;
+  box-shadow:0 20px 48px rgba(49,35,25,.11);
+}
+#paymentsView .plan-card.plan-featured{
+  position:relative;
+  transform:translateY(-7px);
+  border:1.5px solid #e5a36b;
+  background:linear-gradient(155deg,#fffdf9 0%,#fff5e9 100%);
+  box-shadow:0 18px 48px rgba(185,112,54,.13);
+}
+#paymentsView .plan-card .eyebrow{
+  color:#b87542;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.45px;
+  line-height:1.5;
+}
+#paymentsView .plan-card h3{
+  margin:13px 0 4px;
+  color:#29231f;
+  font:800 clamp(23px,2vw,29px) Manrope,sans-serif;
+  letter-spacing:-.7px;
+}
+#paymentsView .plan-card .plan-price{
+  margin:8px 0 22px;
+  color:#29231f;
+  font:800 clamp(28px,2.5vw,36px) Manrope,sans-serif;
+  letter-spacing:-1px;
+}
+#paymentsView .plan-card .plan-price small{
+  color:#91877f;
+  font:500 12px "DM Sans",sans-serif;
+  letter-spacing:0;
+}
+#paymentsView .plan-benefits{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:15px;
+  margin:0 0 28px;
+  padding:0;
+  list-style:none;
+}
+#paymentsView .plan-benefits li{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  min-width:0;
+  color:#5f5852;
+  font:500 13px/1.6 "DM Sans",sans-serif;
+  overflow-wrap:anywhere;
+}
+#paymentsView .plan-benefits .plan-check{
+  display:grid;
+  place-items:center;
+  flex:0 0 21px;
+  width:21px;
+  height:21px;
+  margin-top:1px;
+  border-radius:50%;
+  background:#f9eadb;
+  color:#bd7842;
+  font-size:11px;
+  font-weight:900;
+}
+#paymentsView .plan-card .payment-select{
+  min-height:48px;
+  margin-top:auto;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:800;
+  box-shadow:0 7px 18px rgba(213,126,65,.16);
+}
+@media(max-width:980px){
+  #paymentsView #paymentPlans.generic-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #paymentsView .plan-card.plan-featured{transform:none}
+}
+@media(max-width:640px){
+  #paymentsView #paymentPlans.generic-cards{grid-template-columns:1fr;gap:14px}
+  #paymentsView .plan-card{padding:22px}
+}
