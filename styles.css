@@ -665,46 +665,35 @@ button:focus-visible,a:focus-visible{outline-color:#ffd078}
 @media(max-width:760px){.brand-mark-image{width:58px;height:38px}}
 
 
-/* ZV20 signature watermark on every Zenvora content card */
-.stat-card,.panel,.eco-card,.plan-card,.generic-banner,.hero-card,
-.course-row,.video-layout,.payment-request,.auth-card,.ai-aside{
+
+/* Corrected ZV20 card branding: keep existing hero artwork and card layout intact */
+.stat-card,.panel,.eco-card,.plan-card,.course-row,.video-layout,
+.payment-request,.auth-card,.ai-aside{
  position:relative;
- isolation:isolate;
- overflow:hidden;
 }
-.stat-card::after,.panel::after,.eco-card::after,.plan-card::after,
-.generic-banner::after,.hero-card::after,.course-row::after,
-.video-layout::after,.payment-request::after,.auth-card::after,.ai-aside::after{
+.stat-card::before,.panel::before,.eco-card::before,.plan-card::before,
+.course-row::before,.video-layout::before,.payment-request::before,
+.auth-card::before,.ai-aside::before{
  content:"";
  position:absolute;
  z-index:0;
  top:10px;
  right:12px;
- width:66px;
- height:34px;
+ width:42px;
+ height:22px;
  background:url("assets/zv20-logo.svg") center/contain no-repeat;
- opacity:.13;
+ opacity:.10;
  pointer-events:none;
- filter:drop-shadow(0 2px 8px rgba(255,185,90,.22));
 }
 .stat-card>*,.panel>*,.eco-card>*,.plan-card>*,
-.generic-banner>*,.hero-card>*,.course-row>*,
-.video-layout>*,.payment-request>*,.auth-card>*,.ai-aside>*{
- position:relative;
+.course-row>*,.video-layout>*,.payment-request>*,
+.auth-card>*,.ai-aside>*{
  z-index:1;
 }
-.hero-card::after,.generic-banner::after{
- /* Keep the existing decorative banner overlay; add the brand mark separately. */
- background-image:url("assets/zv20-logo.svg");
- background-position:top 12px right 16px;
- background-size:66px 34px;
- background-repeat:no-repeat;
- opacity:.18;
-}
 @media(max-width:640px){
- .stat-card::after,.panel::after,.eco-card::after,.plan-card::after,
- .generic-banner::after,.hero-card::after,.course-row::after,
- .video-layout::after,.payment-request::after,.auth-card::after,.ai-aside::after{
-  width:48px;height:25px;top:8px;right:8px;opacity:.12;
+ .stat-card::before,.panel::before,.eco-card::before,.plan-card::before,
+ .course-row::before,.video-layout::before,.payment-request::before,
+ .auth-card::before,.ai-aside::before{
+  width:34px;height:18px;top:8px;right:8px;opacity:.09;
  }
 }
