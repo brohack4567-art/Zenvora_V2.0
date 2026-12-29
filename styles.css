@@ -719,3 +719,53 @@ button:focus-visible,a:focus-visible{outline-color:#ffd078}
 @media(max-width:760px){
  .hero-art .hero-brand-core{width:175px;height:82px}
 }
+
+
+/* ZV20 identity on all three first-run onboarding screens */
+#firstRunOnboarding .onboarding-card{
+ position:relative;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at 92% 18%,rgba(255,190,95,.13),transparent 24%),
+ radial-gradient(circle at 100% 100%,rgba(68,154,235,.10),transparent 32%),
+ #fffdfa;
+}
+#firstRunOnboarding #onboardingContent{
+ position:relative;
+ min-height:190px;
+ padding-right:clamp(0px,22vw,176px);
+}
+#firstRunOnboarding #onboardingContent::after{
+ content:"";
+ position:absolute;
+ top:5px;
+ right:2px;
+ width:clamp(112px,18vw,168px);
+ height:86px;
+ background:url("assets/zv20-logo.svg") center/contain no-repeat;
+ opacity:.96;
+ filter:drop-shadow(0 8px 16px rgba(200,111,56,.16));
+ pointer-events:none;
+}
+#firstRunOnboarding .onboarding-top .brand-mark-image{
+ width:82px;height:42px;object-fit:contain;
+}
+#firstRunOnboarding .onboarding-card h1,
+#firstRunOnboarding .onboarding-lead,
+#firstRunOnboarding .onboarding-feature-row,
+#firstRunOnboarding .onboarding-course-list,
+#firstRunOnboarding .onboarding-includes,
+#firstRunOnboarding .onboarding-plan-list,
+#firstRunOnboarding .onboarding-note{
+ position:relative;z-index:1;
+}
+@media(max-width:560px){
+ #firstRunOnboarding #onboardingContent{
+  padding-right:0;
+  padding-top:74px;
+  min-height:210px;
+ }
+ #firstRunOnboarding #onboardingContent::after{
+  top:0;left:0;right:auto;width:112px;height:62px;
+ }
+}
