@@ -409,3 +409,180 @@
   #paymentsView #paymentPlans.generic-cards{grid-template-columns:1fr;gap:14px}
   #paymentsView .plan-card{padding:22px}
 }
+
+
+/* ==========================================================
+   ZENVORA V 2.0 — DEEP OCEAN / 3D GLASS DESIGN SYSTEM
+   Visual-only layer. Existing app structure and behaviour stay intact.
+   ========================================================== */
+:root{
+ --ink:#eaf3ff;--muted:#91a5c2;--line:rgba(135,177,235,.15);
+ --orange:#55b9ff;--gold:#8b9dff;--paper:#071321;--lav:#111e38;
+ --green:#0e2b35;--blue:#102b4d;
+ --z-bg:#050b16;--z-panel:#0b1729;--z-panel2:#10213a;
+ --z-blue:#45b8ff;--z-cyan:#5de0f2;--z-violet:#8b91ff;
+ --z-text:#eaf3ff;--z-muted:#91a5c2;
+ --z-edge:rgba(139,190,255,.18);
+ --z-shadow:0 22px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.045);
+}
+html{background:var(--z-bg);color-scheme:dark}
+body{
+ color:var(--z-text);
+ background:
+ radial-gradient(ellipse at 78% -12%,rgba(30,112,205,.22),transparent 38%),
+ radial-gradient(ellipse at 8% 42%,rgba(41,70,160,.12),transparent 36%),
+ linear-gradient(145deg,#050b16 0%,#071426 48%,#080d1e 100%);
+ background-attachment:fixed;
+}
+.app-shell,.main-content{background:transparent}
+.sidebar{
+ background:linear-gradient(165deg,rgba(13,27,48,.96),rgba(7,15,29,.98));
+ border-right:1px solid var(--z-edge);
+ box-shadow:14px 0 42px rgba(0,0,0,.22);
+ backdrop-filter:blur(22px);
+}
+.brand{color:#f0f6ff}
+.brand-mark,.zeno-orb,.chat-avatar,.message-avatar{
+ background:linear-gradient(145deg,#63d9ff 0%,#397de9 48%,#5b5fe2 100%);
+ color:#fff;box-shadow:0 12px 28px rgba(47,144,255,.32),inset 0 1px 0 #ffffff70;
+}
+.brand small,.workspace-label,.eyebrow,.crumb,.subheading,.date-chip,
+.trend,.stat-card p,.course-info p,.course-meta,.progress-label,
+.week-foot span,.video-note,footer{color:var(--z-muted)}
+.nav-link{color:#91a8c8;border:1px solid transparent}
+.nav-link:hover,.nav-link.active{
+ color:#eaf7ff;background:linear-gradient(100deg,rgba(40,130,222,.2),rgba(91,104,230,.12));
+ border-color:rgba(89,174,255,.18);box-shadow:inset 3px 0 #55c6ff,0 8px 22px #02091455;
+}
+.upgrade-card{
+ background:linear-gradient(145deg,rgba(22,52,83,.95),rgba(13,28,51,.96));
+ border:1px solid var(--z-edge);box-shadow:var(--z-shadow)
+}
+.upgrade-card p,.upgrade-card a{color:#a9c4e5}
+.main-content{color:var(--z-text)}
+.topbar{border-bottom:1px solid var(--z-edge);background:rgba(6,15,29,.55);backdrop-filter:blur(18px)}
+.icon-btn,.mobile-menu{color:#a9c4e5}
+.top-avatar,.avatar{background:linear-gradient(145deg,#183b60,#273d79);color:#bfeaff;border:1px solid #5aaeff55}
+h1,h2,h3,h4,b,strong{color:inherit}
+h1 em{color:#67caff}
+.primary-btn,.payment-select,.plan-card .payment-select{
+ color:#041323;background:linear-gradient(115deg,#61d9f4,#4c9fff 55%,#8c91ff);
+ border:1px solid rgba(182,232,255,.42);
+ box-shadow:0 10px 25px rgba(44,143,255,.25),inset 0 1px 0 #ffffff90;
+ transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;
+}
+.primary-btn:hover,.payment-select:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 16px 32px rgba(44,143,255,.34)}
+.hero-card,.generic-banner{
+ background:radial-gradient(circle at 78% 30%,rgba(58,155,255,.25),transparent 33%),
+ linear-gradient(125deg,#0b1a31 0%,#102d50 52%,#191d4a 100%);
+ border:1px solid rgba(105,185,255,.25);
+ box-shadow:0 28px 70px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.hero-card:after,.generic-banner:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(115deg,transparent 35%,rgba(126,204,255,.055) 50%,transparent 66%);
+}
+.hero-tag,.video-category{color:#71d9ff}
+.hero-copy h2 span{color:#77d7ff}
+.hero-copy p{color:#b4c9e6}
+.hero-core{
+ background:linear-gradient(145deg,#77e5ff,#3d8eff 55%,#625ee8);
+ box-shadow:0 24px 65px #2b9dff55,inset 0 2px 4px #ffffff80;
+ transform:rotate(-8deg) translateZ(30px);
+}
+.orbit{border-color:#78cfff55}
+.hero-glow{background:#288eff28}
+.float-chip{background:rgba(92,169,255,.13);border-color:#9ad8ff3d;color:#d8f5ff;box-shadow:0 12px 28px #0004}
+.stat-card,.panel,.video-layout,.eco-card,.generic-cards .panel,
+.plan-card,.auth-card,.ai-aside,.chat-panel,.chat-header,.chat-composer,
+.payment-request,.admin-account-list article,.date-chip,.outline-btn,
+input,select,textarea{
+ color:var(--z-text);background:linear-gradient(150deg,rgba(17,35,59,.94),rgba(9,22,40,.97));
+ border-color:var(--z-edge);
+ box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.stat-card,.panel,.eco-card,.plan-card,.generic-cards .panel,.auth-card{
+ position:relative;transform-style:preserve-3d;
+ transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
+}
+.stat-card:hover,.panel:hover,.eco-card:hover,.plan-card:hover,.generic-cards .panel:hover{
+ transform:translateY(-4px) perspective(900px) rotateX(1deg);
+ border-color:rgba(94,190,255,.38);
+ box-shadow:0 22px 46px rgba(0,0,0,.32),0 0 25px rgba(48,142,255,.07),inset 0 1px 0 #ffffff10;
+}
+.stat-icon,.course-thumb,.eco-icon{
+ box-shadow:inset 0 1px 0 #ffffff40,0 8px 20px #0003;
+ background:linear-gradient(145deg,#183d63,#172b55);color:#7bdcff;
+}
+.orange,.purple,.green,.blue,.thumb-code,.thumb-design,.e-orange,.e-purple,.e-green,.e-blue{
+ background:linear-gradient(145deg,#183d63,#172b55);color:#7bdcff
+}
+.mini-progress,.course-progress{background:#172a43}
+.mini-progress i,.course-progress i,.chart-bars i{background:linear-gradient(90deg,#42c8f4,#527fff,#8b87ff)}
+.xp-line i{background:#1b3456}.xp-line i:nth-child(-n+5){background:#4b9fe8}
+.streak-dots i{background:#275879}.streak-dots i.today{background:#5dd8f3;box-shadow:0 0 0 3px #15374c}
+.skill-pills i{background:#386b9d}
+.course-row,.chat-header,footer{border-color:var(--z-edge)}
+.course-thumb{border:1px solid #6cbcff35}
+.course-info h4,.panel-heading h3,.section-heading h3{color:#edf6ff}
+.round-arrow,.outline-btn{
+ color:#82d9ff;border-color:#3c6793;background:linear-gradient(145deg,#142d4d,#0b1b32)
+}
+.week-badge{background:#103744;color:#74e5e6}
+.chart-bars{border-color:var(--z-edge);background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,rgba(128,174,226,.09) 32px)}
+.chart-bars i.bar-today{background:#28466b}
+.video-frame{background:#06101f;box-shadow:0 16px 38px #0006}
+.video-live{background:#0b2038;color:#bcecff;border:1px solid #6ccaff44}
+.video-copy p,.generic-cards .panel p{color:#9db3d0}
+.eco-card{color:#eaf3ff}
+.eco-card:hover{border-color:#56baff66;box-shadow:0 16px 35px #0005,0 0 20px #3b9dff15}
+.eco-card p{color:#91a8c8}
+.eco-arrow,.text-link{color:#71cfff}
+footer{border-color:var(--z-edge)}
+/* Pricing and payment */
+.plan-card{background:linear-gradient(155deg,#122744,#0a172a)!important;border:1px solid #4a78a8!important}
+.plan-card.plan-featured{background:radial-gradient(circle at 90% 0%,#254d79 0,transparent 45%),linear-gradient(155deg,#142f52,#101a39)!important;border-color:#66caff!important;box-shadow:0 24px 55px #1d78c344,0 0 0 1px #77d9ff22 inset!important}
+.plan-card h3,.plan-card .plan-price{color:#f0f8ff}
+.plan-card .plan-price small,.plan-benefits li{color:#abc0dc}
+.plan-benefits .plan-check{background:linear-gradient(145deg,#1b6082,#244d9a);color:#a9f5ff}
+#paymentsView .plan-card:hover{transform:translateY(-7px);box-shadow:0 26px 55px #0007,0 0 28px #318fe522}
+.payment-choice,.payment-form,.payment-admin,.payment-panel,.admin-account-list{color:var(--z-text)}
+/* AI workspace */
+.ai-aside{background:linear-gradient(155deg,#122744,#0a172a)}
+.ai-aside>p,.ai-capabilities span{color:#9fb5d1}
+.ai-privacy{background:#102b37;color:#9de0dc}
+.chat-panel{background:#0a1729}
+.chat-messages{background:radial-gradient(ellipse at 50% 0%,#122845,#091526 70%)}
+.message-bubble{background:#152a46;color:#d5e5fa}
+.chat-message.user .message-bubble{background:linear-gradient(130deg,#164d70,#273b77);color:#e9f8ff}
+.prompt-suggestions button{background:#102641;border-color:#2e5c82;color:#9fe4ff}
+.prompt-suggestions button:hover{background:#173b60}
+.chat-composer{background:#0d2038;border-color:#315477}
+.chat-composer textarea{color:#eff8ff}
+.chat-composer textarea::placeholder{color:#8299b7}
+.model-pill,.zeno-status{background:#102c42;border:1px solid #2a6680;color:#8be8f3}
+/* Auth, forms, dialogs and admin */
+.auth-gate{background:radial-gradient(circle at 15% 10%,#173b61,transparent 35%),radial-gradient(circle at 90% 85%,#1b2454,transparent 32%),#050b16}
+input,select,textarea{color:#edf6ff}
+input::placeholder,textarea::placeholder{color:#8297b4}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#54c5ff!important;box-shadow:0 0 0 3px #3d9fff25,0 12px 30px #0004}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #6bdcff;outline-offset:3px}
+hr{border-color:var(--z-edge)}
+.hidden{display:none!important}
+/* Subtle dimensional depth across interactive surfaces */
+button,.nav-link,.eco-card,.round-arrow,.plan-card,.stat-card,.panel{
+ transform-style:preserve-3d;
+}
+button:not(:disabled):active{transform:translateY(1px) scale(.985)}
+@keyframes zenvoraFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hero-core{animation:zenvoraFloat 5s ease-in-out infinite}
+@media(max-width:760px){
+ .sidebar{background:linear-gradient(165deg,#0e2039,#071222);box-shadow:20px 0 55px #0009}
+ .topbar{background:rgba(5,13,25,.84)}
+ .hero-card{border-radius:20px}
+ .plan-card.plan-featured{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
