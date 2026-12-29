@@ -697,3 +697,25 @@ button:focus-visible,a:focus-visible{outline-color:#ffd078}
   width:34px;height:18px;top:8px;right:8px;opacity:.09;
  }
 }
+
+
+/* Hero centre: show the full ZV20 identity instead of the placeholder Z tile */
+.hero-art .hero-brand-core{
+ width:218px;height:100px;
+ display:flex;align-items:center;justify-content:center;
+ border-radius:0;
+ padding:0;
+ background:transparent;
+ box-shadow:none;
+ transform:none;
+ animation:none;
+}
+.hero-art .hero-brand-core img{
+ display:block;
+ width:100%;height:100%;
+ object-fit:contain;
+ filter:drop-shadow(0 12px 22px rgba(255,170,78,.24));
+}
+@media(max-width:760px){
+ .hero-art .hero-brand-core{width:175px;height:82px}
+}
