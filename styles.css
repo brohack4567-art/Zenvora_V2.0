@@ -586,3 +586,74 @@ button:not(:disabled):active{transform:translateY(1px) scale(.985)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+
+/* Warm accent layer — blue remains the foundation, amber and coral add energy */
+:root{
+ --z-amber:#ffd166;
+ --z-gold:#ffb84d;
+ --z-coral:#ff6b62;
+ --z-red:#e94f62;
+}
+body{
+ background:
+ radial-gradient(ellipse at 82% 5%,rgba(255,177,76,.105),transparent 27%),
+ radial-gradient(ellipse at 5% 78%,rgba(235,76,93,.09),transparent 29%),
+ radial-gradient(ellipse at 72% 55%,rgba(35,119,220,.13),transparent 36%),
+ linear-gradient(145deg,#050b16 0%,#071426 48%,#100e20 100%);
+}
+.brand-mark,.zeno-orb,.chat-avatar,.message-avatar{
+ background:linear-gradient(145deg,#ffd36a 0%,#ff9d55 48%,#ed5967 100%);
+ box-shadow:0 12px 28px rgba(255,139,76,.25),inset 0 1px 0 #ffffff85;
+}
+.primary-btn,.payment-select,.plan-card .payment-select{
+ background:linear-gradient(110deg,#55c9f4 0%,#688eff 48%,#ffc45d 100%);
+ box-shadow:0 10px 25px rgba(66,148,255,.22),0 5px 22px rgba(255,174,77,.12),inset 0 1px 0 #ffffff90;
+}
+.primary-btn:hover,.payment-select:hover{
+ box-shadow:0 16px 32px rgba(66,148,255,.25),0 8px 25px rgba(255,174,77,.2);
+}
+.hero-card,.generic-banner{
+ background:
+ radial-gradient(circle at 86% 20%,rgba(255,185,82,.19),transparent 25%),
+ radial-gradient(circle at 72% 78%,rgba(238,83,105,.13),transparent 27%),
+ linear-gradient(125deg,#0b1a31 0%,#102d50 52%,#211b3d 100%);
+}
+.hero-tag,.video-category,.hero-copy h2 span{color:#ffd078}
+.hero-core{
+ background:linear-gradient(145deg,#ffe18a 0%,#ffad5d 43%,#ed6476 100%);
+ box-shadow:0 24px 65px rgba(255,132,91,.28),inset 0 2px 4px #ffffff90;
+}
+.float-chip{
+ border-color:rgba(255,197,111,.25);
+ background:linear-gradient(135deg,rgba(255,187,88,.14),rgba(238,91,105,.1));
+}
+.nav-link:hover,.nav-link.active{
+ background:linear-gradient(100deg,rgba(40,130,222,.2),rgba(255,177,76,.09));
+ border-color:rgba(255,190,105,.2);
+ box-shadow:inset 3px 0 #ffc46a,0 8px 22px #02091455;
+}
+.plan-card.plan-featured{
+ border-color:rgba(255,190,100,.65)!important;
+ background:radial-gradient(circle at 90% 0%,rgba(255,174,80,.18) 0,transparent 45%),linear-gradient(155deg,#142f52,#171a35)!important;
+ box-shadow:0 24px 55px rgba(29,120,195,.25),0 0 30px rgba(255,169,78,.09),0 0 0 1px rgba(255,206,124,.12) inset!important;
+}
+.plan-benefits .plan-check{
+ background:linear-gradient(145deg,#ffd36a,#ff8968);
+ color:#291a25;
+}
+.stat-icon,.course-thumb,.eco-icon{
+ background:linear-gradient(145deg,#193d63 0%,#3d416b 68%,#75415a 100%);
+}
+.week-badge{background:linear-gradient(120deg,#4b3b2a,#59323b);color:#ffcf83}
+.ai-privacy{background:linear-gradient(120deg,#102b37,#3b2935);color:#b4eee0}
+.model-pill,.zeno-status{
+ background:linear-gradient(120deg,#102c42,#34243a);
+ border-color:rgba(255,190,105,.22);
+ color:#ffd58c;
+}
+button:focus-visible,a:focus-visible{outline-color:#ffd078}
+@media(prefers-reduced-motion:no-preference){
+ .hero-card,.generic-banner{background-size:150% 150%;animation:zenvoraWarmGlow 16s ease-in-out infinite alternate}
+ @keyframes zenvoraWarmGlow{from{background-position:0% 40%}to{background-position:100% 60%}}
+}
