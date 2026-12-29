@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190" role="img" aria-labelledby="title desc">
+<title id="title">ZV20 — Zenvora V 2.0</title><desc id="desc">Angular metallic ZV20 emblem with gold and red orbital sweep.</desc>
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7df"/><stop offset=".28" stop-color="#ffc65e"/><stop offset=".55" stop-color="#f18a3e"/><stop offset=".8" stop-color="#f5d7a0"/><stop offset="1" stop-color="#a9c5e8"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb45d"/><stop offset=".5" stop-color="#fa594e"/><stop offset="1" stop-color="#a92548"/></linearGradient>
+ <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f04e4e"/><stop offset=".48" stop-color="#ffcb62"/><stop offset="1" stop-color="#fff0b0"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g fill="none" stroke="#6ebcf7" opacity=".2"><circle cx="210" cy="86" r="77"/><circle cx="210" cy="86" r="86" stroke-dasharray="2 8"/></g>
+<path d="M38 126 C86 173 273 171 365 66 C304 101 246 111 185 106 C129 101 81 104 38 126Z" fill="none" stroke="url(#sweep)" stroke-width="7" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M92 35 L178 35 L131 79 L174 79 L158 103 L70 103 L118 58 L81 58Z" fill="url(#metal)" stroke="#fff0c8" stroke-width="1.5"/>
+<path d="M183 35 L222 35 L247 77 L271 35 L311 35 L270 111 L231 111Z" fill="url(#metal)" stroke="#fff0c8" stroke-width="1.5"/>
+<path d="M294 51 Q294 34 313 34 H344 Q365 34 359 55 L347 92 Q343 108 323 108 H296 Q277 108 283 88Z" fill="url(#red)" stroke="#ffc47a" stroke-width="1.5"/>
+<path d="M312 53 H337 L328 88 H303Z" fill="#071426" opacity=".92"/>
+<text x="210" y="151" text-anchor="middle" fill="#edf4ff" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="7">ZENVORA V 2.0</text>
+<path d="M85 157 H128 M292 157 H335" stroke="#ffb75c" stroke-width="2" opacity=".8"/>
+</svg>
