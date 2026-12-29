@@ -105,23 +105,29 @@ module.exports = async function handler(req, res) {
     // If the configured primary model is temporarily overloaded, retry this turn
     // with Google's current fast stable Interactions model.
     let responseModel = MODEL;
-    if (upstream.status === 503 && MODEL !== "gemini-3.8-flash") {
+    if ((upstream.status === 503 || upstream.status === 429 || upstream.status === 502) && MODEL !== "gemini-3.8-flash") {
+      // Retry the fallback model briefly: provider overload is often transient.
+      // Do not reuse an interaction ID created by a different model.
       const fallbackPayload = { model: "gemini-3.8-flash", input: SYSTEM_GUIDE + context + "\n\nLearner message: " + message };
-      upstream = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify(fallbackPayload),
-        signal: AbortSignal.timeout(55000)
-      });
-      data = await upstream.json().catch(() => ({}));
       responseModel = "gemini-3.8-flash";
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, attempt * 1800));
+        upstream = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify(fallbackPayload),
+          signal: AbortSignal.timeout(16000)
+        });
+        data = await upstream.json().catch(() => ({}));
+        if (upstream.ok || ![429, 500, 502, 503, 504].includes(upstream.status)) break;
+      }
     }
     if (!upstream.ok) {
       const providerMessage = String(data?.error?.message || "Gemini could not complete the request.").slice(0, 500);
       console.error("Gemini upstream error:", { status: upstream.status, statusText: upstream.statusText, message: providerMessage, model: MODEL });
       const status = upstream.status === 429 ? 429 : (upstream.status === 400 ? 400 : 502);
       return send(res, status, {
-        error: "Gemini API error (" + upstream.status + "): " + providerMessage,
+        error: [429, 500, 502, 503, 504].includes(upstream.status) ? "Zeno is receiving a lot of requests right now. Please wait a few seconds and try again." : "Gemini API error (" + upstream.status + "): " + providerMessage,
         providerStatus: upstream.status,
         model: responseModel
       });
