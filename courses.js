@@ -85,7 +85,7 @@ window.ZENVORA_COURSES = [
 
 ];
 window.ZENVORA_VIDEOS = [
-{id:"",courseId:"davinci",course:"DaVinci Resolve",title:"DaVinci Resolve — Official Beginner Training",source:"Blackmagic Design",url:"https://www.blackmagicdesign.com/products/davinciresolve/training",embed:false},
+{id:"4m4SSw_qGds",courseId:"davinci",course:"DaVinci Resolve",title:"DaVinci Resolve Beginner Tutorial — Free Video Editing",source:"Envato Tuts+",url:"https://www.youtube.com/watch?v=4m4SSw_qGds"},
 {id:"uln6nJHfU60",courseId:"capcut",course:"CapCut PC",title:"CapCut for PC & Mac — Complete Video Editing Tutorial",source:"Primal Video"},
 {id:"ONi3GO38Rxo",courseId:"capcut",course:"CapCut PC",title:"CapCut Desktop — Complete Tutorial (2024)",source:"Primal Video"},
 {id:"abFHFXJnUDU",courseId:"capcut",course:"CapCut Mobile",title:"CapCut Mobile — Complete Editing Guide",source:"Primal Video"},
