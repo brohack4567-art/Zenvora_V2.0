@@ -1,3 +1,33 @@
+/* Resilient top-level controls: keep navigation/menu responsive even if a later feature handler fails. */
+document.addEventListener("click", event => {
+  const target = event.target instanceof Element ? event.target.closest("#menuBtn, #sidebarClose, [data-view], a[href^=\"#\"]") : null;
+  if (!target) return;
+  if (target.id === "menuBtn") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const sidebar = document.getElementById("sidebar");
+    if (!sidebar) return;
+    const open = sidebar.classList.toggle("open");
+    target.setAttribute("aria-expanded", String(open));
+    target.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    return;
+  }
+  if (target.id === "sidebarClose") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    document.getElementById("sidebar")?.classList.remove("open");
+    document.getElementById("menuBtn")?.setAttribute("aria-expanded", "false");
+    document.getElementById("menuBtn")?.setAttribute("aria-label", "Open menu");
+    return;
+  }
+  const view = target.dataset.view || target.getAttribute("href")?.slice(1);
+  if (view && ["home","academy","ai","labs","play","connect","plans","payments","profile","saved"].includes(view) && typeof navigateTo === "function") {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    navigateTo(view);
+  }
+}, true);
+
 const navLinks = document.querySelectorAll("[data-view]");
 const homeView = document.getElementById("homeView");
 const genericView = document.getElementById("genericView");
@@ -841,7 +871,7 @@ async function decidePayment(request, approved) {
 document.getElementById("refreshPayments").addEventListener("click", loadPaymentQueue);
 window.addEventListener("zenvora-user-ready", event => {
   window.ZENVORA_CURRENT_UID = event.detail && event.detail.uid;
-  const isAdmin = Boolean(event.detail && event.detail.isAdmin);
+  const isAdmin = Boolean((event.detail && event.detail.isAdmin) || window.ZENVORA_IS_ADMIN === true || (event.detail && event.detail.uid && event.detail.uid === window.ZENVORA_IS_ADMIN_UID));
   const roleBadge = document.getElementById("roleBadge");
   if (roleBadge) { roleBadge.textContent = isAdmin ? "ADMIN" : "MEMBER"; roleBadge.classList.remove("hidden"); roleBadge.classList.toggle("admin", isAdmin); }
   document.getElementById("paymentAdmin").classList.toggle("hidden", !isAdmin);
