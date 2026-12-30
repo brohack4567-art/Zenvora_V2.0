@@ -125,13 +125,15 @@ module.exports = async function handler(req, res) {
     }
 
     // One controlled fallback only. Repeated retries against a busy model burn quota.
+    // Keep a second, different model available for both new and legacy chat sessions.
+    const backupModel = requestedModel === FALLBACK_MODEL ? "gemini-3.5-flash-lite" : FALLBACK_MODEL;
     // A model switch starts a fresh interaction; carry a short transcript so context survives.
-    if ([429, 502, 503, 504].includes(upstream.status) && requestedModel !== FALLBACK_MODEL) {
+    if ([429, 502, 503, 504].includes(upstream.status) && requestedModel !== backupModel) {
       const transcript = history.map(item => item.role + ": " + item.text).join("\n");
       const fallbackInput = SYSTEM_GUIDE + context +
         (transcript ? "\n\nRecent conversation:\n" + transcript : "") +
         "\n\nLearner message: " + message;
-      const fallbackPayload = { model: FALLBACK_MODEL, input: fallbackInput };
+      const fallbackPayload = { model: backupModel, input: fallbackInput };
       upstream = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -139,7 +141,7 @@ module.exports = async function handler(req, res) {
         signal: AbortSignal.timeout(35000)
       });
       data = await upstream.json().catch(() => ({}));
-      responseModel = FALLBACK_MODEL;
+      responseModel = backupModel;
       usedFallback = true;
     }
 
