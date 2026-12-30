@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
   // Interaction history carries prior turns; send learner memory only on a new chat.
   const context = !previousInteractionId && memory ? "\n\nRelevant learner memory (use only when helpful):\n" + memory : "";
   const input = (previousInteractionId ? "" : SYSTEM_GUIDE + "\n\n") + context + "\n\nLearner message: " + message;
-  const payload = { model: requestedModel, input };
+  const payload = { model: requestedModel, input, generation_config: { thinking_level: "minimal", temperature: 0.3, max_output_tokens: 900 } };
   if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
 
   try {
@@ -118,7 +118,7 @@ module.exports = async function handler(req, res) {
       upstream = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({ model: requestedModel, input: restartInput }),
+        body: JSON.stringify({ model: requestedModel, input: restartInput, generation_config: { thinking_level: "minimal", temperature: 0.3, max_output_tokens: 900 } }),
         signal: AbortSignal.timeout(35000)
       });
       data = await upstream.json().catch(() => ({}));
@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
       const fallbackInput = SYSTEM_GUIDE + context +
         (transcript ? "\n\nRecent conversation:\n" + transcript : "") +
         "\n\nLearner message: " + message;
-      const fallbackPayload = { model: backupModel, input: fallbackInput };
+      const fallbackPayload = { model: backupModel, input: fallbackInput, generation_config: { thinking_level: "minimal", temperature: 0.3, max_output_tokens: 900 } };
       upstream = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
