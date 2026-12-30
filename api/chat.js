@@ -108,6 +108,22 @@ module.exports = async function handler(req, res) {
     });
     let data = await upstream.json().catch(() => ({}));
 
+    // Older saved sessions did not persist their model. If an old interaction reference
+    // is rejected after a model change, restart once with the recent visible transcript.
+    if (upstream.status === 400 && previousInteractionId) {
+      const transcript = history.map(item => item.role + ": " + item.text).join("\\n");
+      const restartInput = SYSTEM_GUIDE + context +
+        (transcript ? "\\n\\nRecent conversation:\\n" + transcript : "") +
+        "\\n\\nLearner message: " + message;
+      upstream = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({ model: requestedModel, input: restartInput }),
+        signal: AbortSignal.timeout(35000)
+      });
+      data = await upstream.json().catch(() => ({}));
+    }
+
     // One controlled fallback only. Repeated retries against a busy model burn quota.
     // A model switch starts a fresh interaction; carry a short transcript so context survives.
     if ([429, 502, 503, 504].includes(upstream.status) && requestedModel !== FALLBACK_MODEL) {
