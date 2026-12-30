@@ -906,5 +906,5 @@ function refreshMembershipGate(){const v=location.hash.replace(/^#/,"");if(["aca
  next.addEventListener("click",()=>{if(step<2){step++;render();return;}const plan=window.ZENVORA_ONBOARDING_PLAN;if(!plan){content.querySelector(".onboarding-note").textContent="Please select a membership plan to continue.";return;}close();navigateTo("payments");const button=document.querySelector('#paymentsView .payment-select[data-plan="'+plan+'"]');button?.click();});
  back.addEventListener("click",()=>{if(step>0){step--;render();}});
  window.ZENVORA_ONBOARDING={open,complete:close};
- window.addEventListener("zenvora-user-ready",event=>{if(event.detail?.isNewAccount&&!event.detail?.isAdmin)open();else close();});
+ window.addEventListener("zenvora-user-ready",()=>{close();});
 })();
