@@ -76,8 +76,31 @@ module.exports = async function handler(req, res) {
     return send(res, 401, { error: "Your session is invalid or expired. Please sign in again." });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return send(res, 503, { error: "Zeno is not configured yet. Add GEMINI_API_KEY in Vercel Environment Variables, then redeploy." });
+  // Supports one primary key plus an optional comma-separated key pool.
+  // Use keys from separate Google Cloud projects for genuinely separate quota pools.
+  const apiKeys = [...new Set([
+    process.env.GEMINI_API_KEY,
+    ...(process.env.GEMINI_API_KEYS || "").split(",")
+  ].map(key => String(key || "").trim()).filter(Boolean))];
+  if (!apiKeys.length) return send(res, 503, { error: "Zeno is not configured yet. Add GEMINI_API_KEY in Vercel Environment Variables, then redeploy." });
+
+  async function requestWithKeyFailover(payload, timeoutMs) {
+    let lastResponse = null;
+    let lastData = {};
+    for (const key of apiKeys) {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      const data = await response.json().catch(() => ({}));
+      lastResponse = response;
+      lastData = data;
+      if (![429, 502, 503, 504].includes(response.status)) return { response, data };
+    }
+    return { response: lastResponse, data: lastData };
+  }
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const message = typeof body.message === "string" ? body.message.trim() : "";
@@ -94,19 +117,15 @@ module.exports = async function handler(req, res) {
   // Interaction history carries prior turns; send learner memory only on a new chat.
   const context = !previousInteractionId && memory ? "\n\nRelevant learner memory (use only when helpful):\n" + memory : "";
   const input = (previousInteractionId ? "" : SYSTEM_GUIDE + "\n\n") + context + "\n\nLearner message: " + message;
-  const payload = { model: requestedModel, input, generation_config: { thinking_level: "minimal", max_output_tokens: 550 } };
+  const payload = { model: requestedModel, input, generation_config: { thinking_level: "minimal", max_output_tokens: 450 } };
   if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
 
   try {
     let responseModel = requestedModel;
     let usedFallback = false;
-    let upstream = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(45000)
-    });
-    let data = await upstream.json().catch(() => ({}));
+    let result = await requestWithKeyFailover(payload, 45000);
+    let upstream = result.response;
+    let data = result.data;
 
     // Older saved sessions did not persist their model. If an old interaction reference
     // is rejected after a model change, restart once with the recent visible transcript.
@@ -115,13 +134,12 @@ module.exports = async function handler(req, res) {
       const restartInput = SYSTEM_GUIDE + context +
         (transcript ? "\\n\\nRecent conversation:\\n" + transcript : "") +
         "\\n\\nLearner message: " + message;
-      upstream = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({ model: requestedModel, input: restartInput, generation_config: { thinking_level: "minimal", max_output_tokens: 550 } }),
-        signal: AbortSignal.timeout(35000)
-      });
-      data = await upstream.json().catch(() => ({}));
+      result = await requestWithKeyFailover(
+        { model: requestedModel, input: restartInput, generation_config: { thinking_level: "minimal", max_output_tokens: 450 } },
+        35000
+      );
+      upstream = result.response;
+      data = result.data;
     }
 
     // One controlled fallback only. Repeated retries against a busy model burn quota.
@@ -134,13 +152,9 @@ module.exports = async function handler(req, res) {
         (transcript ? "\n\nRecent conversation:\n" + transcript : "") +
         "\n\nLearner message: " + message;
       const fallbackPayload = { model: backupModel, input: fallbackInput, generation_config: { thinking_level: "minimal", max_output_tokens: 550 } };
-      upstream = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify(fallbackPayload),
-        signal: AbortSignal.timeout(35000)
-      });
-      data = await upstream.json().catch(() => ({}));
+      result = await requestWithKeyFailover(fallbackPayload, 35000);
+      upstream = result.response;
+      data = result.data;
       responseModel = backupModel;
       usedFallback = true;
     }
