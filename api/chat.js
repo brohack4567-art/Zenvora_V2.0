@@ -32,7 +32,7 @@ async function verifyFirebaseIdToken(token) {
 
 const SYSTEM_GUIDE = [
   "You are Zeno, Zenvora's friendly, accurate, age-appropriate learning companion.",
-  "Answer the learner's actual question directly. Explain step by step only when useful; use simple language and a brief example when it helps.",
+  "Answer immediately and stay concise by default: usually 2–5 sentences. Do not narrate reasoning or add long introductions. Expand only when the learner explicitly asks for a detailed lesson, full explanation, or step-by-step solution. For simple questions, give the answer first and stop.",
   "Support learning, quizzes, study plans, coding and text summaries. Ask a clarifying question only when essential information is missing.",
   "Never claim to read files not supplied. Never invent facts, sources, grades or guarantees. State uncertainty when needed.",
   "Use concise Markdown. Avoid repetition, filler and unnecessary introductions."
@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
   // Interaction history carries prior turns; send learner memory only on a new chat.
   const context = !previousInteractionId && memory ? "\n\nRelevant learner memory (use only when helpful):\n" + memory : "";
   const input = (previousInteractionId ? "" : SYSTEM_GUIDE + "\n\n") + context + "\n\nLearner message: " + message;
-  const payload = { model: requestedModel, input, generation_config: { thinking_level: "minimal", temperature: 0.3, max_output_tokens: 900 } };
+  const payload = { model: requestedModel, input, generation_config: { thinking_level: "minimal", max_output_tokens: 550 } };
   if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
 
   try {
@@ -118,7 +118,7 @@ module.exports = async function handler(req, res) {
       upstream = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-        body: JSON.stringify({ model: requestedModel, input: restartInput, generation_config: { thinking_level: "minimal", temperature: 0.3, max_output_tokens: 900 } }),
+        body: JSON.stringify({ model: requestedModel, input: restartInput, generation_config: { thinking_level: "minimal", max_output_tokens: 550 } }),
         signal: AbortSignal.timeout(35000)
       });
       data = await upstream.json().catch(() => ({}));
@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
       const fallbackInput = SYSTEM_GUIDE + context +
         (transcript ? "\n\nRecent conversation:\n" + transcript : "") +
         "\n\nLearner message: " + message;
-      const fallbackPayload = { model: backupModel, input: fallbackInput, generation_config: { thinking_level: "minimal", temperature: 0.3, max_output_tokens: 900 } };
+      const fallbackPayload = { model: backupModel, input: fallbackInput, generation_config: { thinking_level: "minimal", max_output_tokens: 550 } };
       upstream = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
