@@ -2,7 +2,9 @@ const crypto = require("crypto");
 
 // Vercel serverless function: POST /api/chat
 // Keep GEMINI_API_KEY in Vercel Project Settings > Environment Variables.
-const MODEL = process.env.GEMINI_MODEL || "gemini-helium";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-helium";
+const ALLOWED_MODELS = new Set(["gemini-3.5-flash-lite", "gemini-helium", "gemini-3.8-flash"]);
 const API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 let firebaseCertsCache = { expiresAt: 0, certs: null };
 
@@ -81,6 +83,8 @@ module.exports = async function handler(req, res) {
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const previousInteractionId = typeof body.previousInteractionId === "string" ? body.previousInteractionId.trim() : "";
   const memory = typeof body.memory === "string" ? body.memory.trim().slice(0, 1800) : "";
+  const requestedModel = previousInteractionId && ALLOWED_MODELS.has(body.previousInteractionModel) ? body.previousInteractionModel : MODEL;
+  const history = Array.isArray(body.history) ? body.history.slice(-8).map(item => ({ role: item && item.role === "user" ? "Learner" : "Zeno", text: item && typeof item.text === "string" ? item.text.trim().slice(0, 1400) : "" })).filter(item => item.text) : [];
   if (!message) return send(res, 400, { error: "Please enter a message." });
   if (message.length > 8000) return send(res, 413, { error: "Message is too long. Keep it under 8,000 characters." });
   if (previousInteractionId && !/^[A-Za-z0-9_-]{8,200}$/.test(previousInteractionId)) {
@@ -90,44 +94,47 @@ module.exports = async function handler(req, res) {
   // Interaction history carries prior turns; send learner memory only on a new chat.
   const context = !previousInteractionId && memory ? "\n\nRelevant learner memory (use only when helpful):\n" + memory : "";
   const input = (previousInteractionId ? "" : SYSTEM_GUIDE + "\n\n") + context + "\n\nLearner message: " + message;
-  const payload = { model: MODEL, input };
+  const payload = { model: requestedModel, input };
   if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
 
   try {
+    let responseModel = requestedModel;
+    let usedFallback = false;
     let upstream = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(55000)
+      signal: AbortSignal.timeout(45000)
     });
     let data = await upstream.json().catch(() => ({}));
 
-    // If the configured primary model is temporarily overloaded, retry this turn
-    // with Google's current fast stable Interactions model.
-    let responseModel = MODEL;
-    if ((upstream.status === 503 || upstream.status === 429 || upstream.status === 502) && MODEL !== "gemini-3.8-flash") {
-      // Retry the fallback model briefly: provider overload is often transient.
-      // Do not reuse an interaction ID created by a different model.
-      const fallbackPayload = { model: "gemini-3.8-flash", input: SYSTEM_GUIDE + context + "\n\nLearner message: " + message };
-      responseModel = "gemini-3.8-flash";
-      for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt > 0) await new Promise(resolve => setTimeout(resolve, attempt * 1800));
-        upstream = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify(fallbackPayload),
-          signal: AbortSignal.timeout(16000)
-        });
-        data = await upstream.json().catch(() => ({}));
-        if (upstream.ok || ![429, 500, 502, 503, 504].includes(upstream.status)) break;
-      }
+    // One controlled fallback only. Repeated retries against a busy model burn quota.
+    // A model switch starts a fresh interaction; carry a short transcript so context survives.
+    if ([429, 502, 503, 504].includes(upstream.status) && requestedModel !== FALLBACK_MODEL) {
+      const transcript = history.map(item => item.role + ": " + item.text).join("\n");
+      const fallbackInput = SYSTEM_GUIDE + context +
+        (transcript ? "\n\nRecent conversation:\n" + transcript : "") +
+        "\n\nLearner message: " + message;
+      const fallbackPayload = { model: FALLBACK_MODEL, input: fallbackInput };
+      upstream = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(fallbackPayload),
+        signal: AbortSignal.timeout(35000)
+      });
+      data = await upstream.json().catch(() => ({}));
+      responseModel = FALLBACK_MODEL;
+      usedFallback = true;
     }
+
     if (!upstream.ok) {
-      const providerMessage = String(data?.error?.message || "Gemini could not complete the request.").slice(0, 500);
-      console.error("Gemini upstream error:", { status: upstream.status, statusText: upstream.statusText, message: providerMessage, model: MODEL });
-      const status = upstream.status === 429 ? 429 : (upstream.status === 400 ? 400 : 502);
-      return send(res, status, {
-        error: [429, 500, 502, 503, 504].includes(upstream.status) ? "Zeno is receiving a lot of requests right now. Please wait a few seconds and try again." : "Gemini API error (" + upstream.status + "): " + providerMessage,
+      const providerMessage = String(data?.error?.message || "Gemini could not complete the request.").slice(0, 400);
+      console.error("Gemini upstream error:", { status: upstream.status, message: providerMessage, model: responseModel });
+      const quotaError = upstream.status === 429;
+      return send(res, quotaError ? 429 : 502, {
+        error: quotaError
+          ? "Zeno's current Gemini API quota is temporarily exhausted. Please try again later."
+          : "Zeno is temporarily busy. Please try again in a moment.",
         providerStatus: upstream.status,
         model: responseModel
       });
@@ -142,7 +149,7 @@ module.exports = async function handler(req, res) {
     if (!reply) return send(res, 502, { error: "Gemini returned an empty response. Please try again." });
     return send(res, 200, {
       reply,
-      interactionId: typeof data.id === "string" ? data.id : previousInteractionId || null,
+      interactionId: typeof data.id === "string" ? data.id : (usedFallback ? null : previousInteractionId || null),
       model: typeof data.model === "string" ? data.model : responseModel
     });
   } catch (error) {
