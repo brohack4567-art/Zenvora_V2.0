@@ -350,7 +350,7 @@ async function sendToZeno(message) {
   thinkingBubble.className = "message-bubble";
   const thinkingLabel = document.createElement("p");
   thinkingLabel.className = "thinking-label";
-  thinkingLabel.textContent = "Zeno is thinking";
+  thinkingLabel.textContent = "Zeno is preparing a quick answer";
   const typingDots = document.createElement("div");
   typingDots.className = "typing-dots";
   typingDots.setAttribute("role", "status");
