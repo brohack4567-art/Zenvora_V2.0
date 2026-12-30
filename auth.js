@@ -159,6 +159,7 @@ window.ZENVORA_CHAT_STORE = {
       return {
         messages,
         interactionId: sessionSnap.exists() ? sessionSnap.data().interactionId || null : null,
+        model: sessionSnap.exists() ? sessionSnap.data().model || null : null,
         memory: memorySnap.exists() ? memorySnap.data().summary || "" : ""
       };
     } catch (error) {
@@ -174,11 +175,11 @@ window.ZENVORA_CHAT_STORE = {
       role, text, createdAt: serverTimestamp()
     });
   },
-  async saveSession(interactionId) {
+  async saveSession(interactionId, model) {
     const user = auth.currentUser;
     if (!user) return;
     await setDoc(doc(db, "users", user.uid, "zeno", "session"), {
-      interactionId: interactionId || null, updatedAt: serverTimestamp()
+      interactionId: interactionId || null, model: model || null, updatedAt: serverTimestamp()
     }, { merge: true });
   },
   async saveMemory(summary) {
@@ -194,7 +195,7 @@ window.ZENVORA_CHAT_STORE = {
     const snapshot = await getDocs(collection(db, "users", user.uid, "zeno", "messages", "items"));
     await Promise.all(snapshot.docs.map(item => deleteDoc(item.ref)));
     await setDoc(doc(db, "users", user.uid, "zeno", "session"), {
-      interactionId: null, updatedAt: serverTimestamp()
+      interactionId: null, model: null, updatedAt: serverTimestamp()
     }, { merge: true });
   }
 };
