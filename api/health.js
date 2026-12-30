@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     ok: true,
     service: "Zenvora Zeno AI",
     provider: "Google Gemini",
-    model: process.env.GEMINI_MODEL || "gemini-helium",
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     configured: Boolean(process.env.GEMINI_API_KEY)
   });
 };
