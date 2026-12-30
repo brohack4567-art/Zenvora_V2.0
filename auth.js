@@ -159,7 +159,7 @@ window.ZENVORA_CHAT_STORE = {
       return {
         messages,
         interactionId: sessionSnap.exists() ? sessionSnap.data().interactionId || null : null,
-        model: sessionSnap.exists() ? sessionSnap.data().model || null : null,
+        model: sessionSnap.exists() ? sessionSnap.data().model || (sessionSnap.data().interactionId ? "gemini-helium" : null) : null,
         memory: memorySnap.exists() ? memorySnap.data().summary || "" : ""
       };
     } catch (error) {
