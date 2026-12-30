@@ -173,12 +173,14 @@ const chatInput = document.getElementById("chatInput");
 const chatMessages = document.getElementById("chatMessages");
 const sendBtn = document.getElementById("sendBtn");
 let previousInteractionId = null;
+let previousInteractionModel = null;
 let isSending = false;
 let activeUserKey = null;
 let personalMemory = "";
 
 function resetZenoSession() {
   previousInteractionId = null;
+  previousInteractionModel = null;
   personalMemory = "";
   isSending = false;
   chatMessages.replaceChildren();
@@ -245,6 +247,7 @@ async function loadZenoAccount() {
       addMessage("assistant", "Hi! I'm Zeno. What would you like to learn today?");
     }
     previousInteractionId = data.interactionId || null;
+    previousInteractionModel = data.model || null;
     personalMemory = data.memory || "";
   } catch (error) {
     console.error("Zeno account data could not be loaded:", error);
@@ -266,6 +269,14 @@ window.addEventListener("zenvora-user-signed-out", () => {
   activeUserKey = null;
   resetZenoSession();
 });
+
+function recentZenoHistory() {
+  return Array.from(chatMessages.querySelectorAll(".chat-message:not(.thinking-message)"))
+    .slice(0, -1).slice(-8).map(row => ({
+      role: row.classList.contains("user") ? "user" : "assistant",
+      text: row.querySelector(".message-bubble")?.textContent || ""
+    })).filter(item => item.text.trim());
+}
 
 async function sendToZeno(message) {
   const clean = String(message || "").trim();
@@ -338,6 +349,8 @@ async function sendToZeno(message) {
       body: JSON.stringify({
         message: clean,
         previousInteractionId,
+        previousInteractionModel,
+        history: recentZenoHistory(),
         memory: previousInteractionId ? "" : personalMemory
       })
     });
@@ -345,14 +358,15 @@ async function sendToZeno(message) {
     pending.remove();
     if (!response.ok) throw new Error(data.error || "Zeno could not respond. Please try again.");
 
-    previousInteractionId = data.interactionId || previousInteractionId;
+    previousInteractionId = data.interactionId || null;
+    previousInteractionModel = data.model || previousInteractionModel || null;
     const reply = data.reply || "I couldn't create a response. Please try again.";
     addMessage("assistant", reply);
 
     Promise.all([
       historyWrite,
       store.saveMessage("assistant", reply),
-      store.saveSession(previousInteractionId)
+      store.saveSession(previousInteractionId, previousInteractionModel)
     ]).catch(error => console.warn("Could not persist the latest Zeno turn:", error));
 
     if (data.memory && data.memory !== personalMemory) {
