@@ -837,3 +837,29 @@ button:focus-visible,a:focus-visible{outline-color:#ffd078}
 .auth-gate .auth-card .auth-links{color:#aebbd0!important}
 .auth-gate .auth-card .auth-links button{color:#ffbd72!important}
 .auth-gate .auth-card .auth-terms{color:#9aaac0!important}
+
+/* Text-first Academy curriculum and lesson reader */
+.course-guide-panel{margin:18px 0;padding:clamp(18px,3vw,28px)}
+.course-guide-panel>p,.course-guide-panel p,.lesson-rich-section p{line-height:1.75;color:var(--muted,#64748b)}
+.course-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.course-guide-grid>div,.guide-workflow,.guide-example,.guide-mistakes,.guide-assessment{padding:16px;border:1px solid rgba(148,163,184,.2);border-radius:16px;background:rgba(148,163,184,.055);margin-top:14px}
+.course-guide-panel h4,.lesson-rich-section h3{margin:0 0 10px}
+.course-guide-panel ul,.lesson-rich-section ul,.lesson-rich-section ol{padding-left:22px;line-height:1.8;color:var(--muted,#64748b)}
+.course-guide-panel li,.lesson-rich-section li{margin:6px 0}
+.guide-example{border-left:3px solid #e8a45d}
+.guide-mistakes{border-left:3px solid #d68b78}
+.guide-assessment{border-left:3px solid #7ba88d}
+.lesson-rich-intro{padding:20px 22px;border-radius:18px;background:linear-gradient(135deg,rgba(232,164,93,.13),rgba(105,144,190,.09));border:1px solid rgba(210,151,91,.24);margin:16px 0}
+.lesson-kicker{font-size:10px;letter-spacing:.13em;font-weight:850;color:#bd7d3f}
+.lesson-rich-intro p{line-height:1.75;margin:10px 0 0}
+.lesson-rich-section{padding:20px 22px;margin:14px 0;border:1px solid rgba(148,163,184,.2);border-radius:17px;background:var(--panel,#fff)}
+.lesson-rich-section h3{font-size:18px}
+.lesson-concept{padding:12px 14px;margin:10px 0;border-radius:12px;background:rgba(148,163,184,.07)}
+.lesson-concept b{font-size:12px;color:#b8793e}
+.lesson-concept p{margin:5px 0 0}
+.lesson-practice{border-left:3px solid #78a58b}
+.lesson-checkpoint{border-left:3px solid #d89a52}
+.lesson-checkpoint .lesson-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.lesson-video{margin-top:16px}
+.lesson-video small{display:block;margin-top:10px;color:var(--muted,#64748b)}
+@media(max-width:680px){.course-guide-grid{grid-template-columns:1fr}.lesson-rich-section{padding:16px}.course-guide-panel{padding:17px}.lesson-checkpoint .lesson-actions>*{width:100%}}
